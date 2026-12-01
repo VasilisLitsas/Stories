@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "es2021",
+    "module": "esnext",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "noImplicitAny": false,
+    "jsx": "react-jsx",
+    "sourceMap": true,
+    "noLib": false,
+    "strict": true,
+    "lib": ["es2021", "DOM", "DOM.Iterable"],
+
+    "composite": true,
+    "allowSyntheticDefaultImports": true
+  },
+  "include": ["vite.config.ts"],
+  "compileOnSave": false,
+  "exclude": ["node_modules", "vendor", "**/__tests__/*"]
+}

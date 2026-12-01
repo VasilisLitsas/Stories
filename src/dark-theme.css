@@ -1,0 +1,62 @@
+.dark .k-form,
+.dark .k-form-inline,
+.dark .k-content {
+  color: #eff2f7 !important;
+}
+
+/* charts dark */
+.dark .k-chart svg>g>path {
+  fill: #212735;
+}
+
+.dark .k-chart g>text {
+  fill: #fff;
+}
+
+.k-picker .k-button-solid-base:hover {
+  background-color: transparent;
+}
+
+.k-picker .k-svg-i-caret-alt-down svg {
+  fill: #222 !important;
+}
+
+/* table-actions */
+.dark .k-grid-content-sticky>div[class*='NonExpandedActions'] {
+  background-color: #212735;
+  box-shadow: -50px 0 15px -5px #212735;
+}
+
+.dark .k-grid-content-sticky>div[class*='NonExpandedActions']::before {
+  display: none;
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #eff2f7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d0d5da;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #adb5bd;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #262b3c;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #555b6d;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #495057;
+}

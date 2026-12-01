@@ -1,0 +1,185 @@
+.k-tabstrip>.k-content.k-active {
+  padding-bottom: 0;
+}
+
+/* calendar bg fix */
+.date-inputs-animation__container {
+  background-color: white;
+}
+
+.k-calendar-container {
+  z-index: 1000;
+}
+
+.dark .date-inputs-animation__container {
+  background-color: rgb(42, 48, 66) !important;
+}
+
+.k-switch-on .k-switch-track {
+  background-color: #34c38f;
+  border-color: #34c38f;
+}
+
+.k-button-solid-success,
+.k-button-solid-success:hover,
+.k-button-solid-success.k-selected {
+  background-color: #34c38f;
+  border-color: #34c38f;
+}
+
+.k-button-solid-error,
+.k-button-solid-error:hover,
+.k-button-solid-error.k-selected {
+  background-color: #f46a6a;
+  border-color: #f46a6a;
+}
+
+
+/* palette change */
+div.card>div>div {
+  color: var(--text-color) !important;
+}
+
+aside>nav {
+  background-color: #2a3542 !important;
+}
+
+aside>nav>ul>li>button>span {
+  background-color: #262f3c !important;
+}
+
+aside>nav>ul>li>ul {
+  background-color: #212835 !important;
+}
+
+body {
+  --datetime-button-bg: #7f927c;
+  --datetime-button-active-bg: #6a8962;
+  --active-border-color: #7f927c;
+  --filter-headings: #6a8962 !important;
+  --selection-color: #dcefdc;
+  --body-bg: #f8fafa;
+  --grid-header-bg: #f1fff1;
+  --dark-color: #4d736f !important;
+  --label-color: #495057 !important;
+}
+
+body.dark {
+  --content-bg: #2a3542;
+  --hover-state-bg: #34354e !important;
+  --body-bg: #212835;
+  --grid-header-bg: #262f3c;
+  --header-bg: #262f3c;
+  --selection-color: #262f3c;
+  --label-color: #efeef7 !important;
+}
+
+body.dark .label {
+  color: #efeef7 !important;
+}
+
+.k-input-solid {
+  background-color: inherit !important;
+  border-color: #ddd !important;
+  color: inherit !important;
+}
+
+.dark .k-input-solid {
+  border-color: #444 !important;
+}
+
+.k-checkbox:checked {
+  background-color: #6a8962 !important;
+  border-color: #6a8962 !important;
+}
+
+body .date-inputs-animation__container.k-animation-container .k-datetime-container .k-datetime-footer .k-time-accept {
+  background-color: #6a8962 !important;
+}
+
+body .k-step-list>.k-step.k-step-current {
+  background-color: #7fe2cc40 !important;
+}
+
+body.dark nav .k-step-list>.k-step.k-step-current {
+  background-color: #2a354280 !important;
+}
+
+nav.k-stepper {
+  background-color: #7fe2cc1a !important;
+}
+
+nav .k-step-list>.k-step>.k-step-link>.step-item>div>.step-item-index {
+  border: 1px solid #6a8962 !important;
+  color: #6a8962 !important;
+}
+
+body nav .k-step-list>.k-step.k-step-current div.step-item>div>.step-item-index {
+  background-color: #6a8962 !important;
+  border: 1px solid #6a8962 !important;
+}
+
+nav a:hover,
+nav a:focus {
+  background-color: initial !important;
+}
+
+body.dark nav a:hover,
+body.dark nav a:focus {
+  background-color: initial !important;
+}
+
+div.aff-id-button button.katana-button {
+  background-color: #6a8962 !important;
+}
+
+div.tooltip-label>div>span>svg {
+  color: #6a8962 !important;
+}
+
+.date-inputs-animation__container.k-animation-container .k-calendar .k-calendar-nav-today,
+.date-inputs-animation__container.k-animation-container .k-calendar .k-today {
+  color: #6a8962 !important;
+}
+
+body .date-inputs-animation__container.k-animation-container .k-time-header .k-time-now {
+  color: #6a8962 !important;
+}
+
+.date-inputs-animation__container.k-animation-container .k-time-footer button {
+  border-color: #6a8962 !important;
+  background-color: #6a8962 !important;
+  ;
+}
+
+.date-inputs-animation__container.k-animation-container .k-calendar .k-calendar-td.k-selected .k-link {
+  background-color: #6a8962 !important;
+}
+
+.dropdowns-animation__container.k-animation-container .k-list-container .k-list-content .k-list-item:hover,
+.dropdowns-animation__container.k-animation-container .k-list-container .k-list-content .k-list-item.k-selected:hover {
+  background-color: #6a8962 !important;
+}
+
+.k-tabstrip-items .k-active .k-link {
+  color: #6a8962;
+}
+
+ul.k-tabstrip-items>li.k-item::after {
+  background: #6a8962 !important;
+}
+
+body ul.k-tabstrip-items>li.k-item:hover {
+  color: #7fe2cc !important;
+}
+
+svg.fa-circle-info {
+  color: #34c38f80 !important;
+}
+
+.k-form-error {
+  color: #f46a6a !important;
+  font-size: 80% !important;
+  font-style: normal !important;
+  margin-top: 0.25rem !important;
+}
