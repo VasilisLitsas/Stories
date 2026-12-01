@@ -9,6 +9,7 @@ import {
 
 import { ERouteLabels } from "./ReusableMaterial/Enums/ERouteLabels";
 import PageLayout from "./PageLayout/PageLayout";
+import StoryCreationPageLayout from "./Stories/StoryCreation/ChildComponents/StoryCreationPageLayout/StoryCreationPageLayout";
 import RouteElement from "./ReusableComponents/CustomComponents/RouteElement/RouteElement";
 import Loader from "./ReusableComponents/CustomComponents/Loaders/Loader";
 import "./App.css";
@@ -16,7 +17,7 @@ import { EUserRoles } from "./ReusableMaterial/Enums/EUserRoles";
 import { ERoutes } from "./ReusableMaterial/Enums/ERoutes";
 
 const StoryCreation = React.lazy(
-  () => import("./Stories/StoryCreation/StoryCreation"),
+  () => import("./Stories/StoryCreation/StoryCreation")
 );
 const Unauthorized = React.lazy(() => import("./Unauthorized/Unauthorized"));
 
@@ -44,21 +45,33 @@ function App() {
           />
         </>
       ) : (
-        <Route path={ERoutes.ROOT} element={<PageLayout />}>
+        <>
+          <Route path={ERoutes.ROOT} element={<PageLayout />}>
+            <Route
+              index
+              element={<Navigate to={ERoutes.STORY_CREATION} replace />}
+            />
+          </Route>
+
           <Route
             path={ERoutes.STORY_CREATION}
-            element={
-              <RouteElement
-                title={ERouteLabels.STORY_CREATION}
-                userRolesPermitted={[EUserRoles.PANDORA_APP_SUPER_ADMIN]}
-              >
-                <StoryCreation />
-              </RouteElement>
-            }
-          />
-        </Route>
-      ),
-    ),
+            element={<StoryCreationPageLayout />}
+          >
+            <Route
+              index
+              element={
+                <RouteElement
+                  title={ERouteLabels.STORY_CREATION}
+                  userRolesPermitted={[EUserRoles.PANDORA_APP_SUPER_ADMIN]}
+                >
+                  <StoryCreation />
+                </RouteElement>
+              }
+            />
+          </Route>
+        </>
+      )
+    )
   );
 
   return <RouterProvider router={router} />;
