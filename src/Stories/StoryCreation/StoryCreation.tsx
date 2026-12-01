@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { DEVICES } from "../../ReusableMaterial/Constants/storyConstants";
+import {
+  createDefaultStorySettings,
+  DEVICES,
+} from "../../ReusableMaterial/Constants/storyConstants";
 import { EDeviceTypes } from "../../ReusableMaterial/Enums/EDeviceTypes";
 import { ETextVariant } from "../../ReusableMaterial/Enums/EStoryElementTypes";
 import {
@@ -16,6 +19,7 @@ import {
   IPosition,
   ISize,
   IStory,
+  IStorySettings,
   TStoryElement,
 } from "../../ReusableMaterial/Interfaces/IStory";
 import DeviceCanvas from "./ChildComponents/DeviceCanvas/DeviceCanvas";
@@ -25,6 +29,7 @@ import ElementsToolbar, {
   TOOLBAR_SECTION_TITLES,
 } from "./ChildComponents/ElementsToolbar/ElementsToolbar";
 import LeftSideModal from "./ChildComponents/LeftSideModal/LeftSideModal";
+import StorySettingsSideModal from "./ChildComponents/StorySettingsSideModal/StorySettingsSideModal";
 import {
   RIGHT_SIDE_MODAL_WIDTH,
   StyledStoryCreation,
@@ -47,6 +52,7 @@ export default function StoryCreation() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [story, setStory] = useState<IStory>({
     device: EDeviceTypes.SMALL,
+    settings: createDefaultStorySettings(),
     elements: [],
   });
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
@@ -68,6 +74,12 @@ export default function StoryCreation() {
       params.delete(STORY_TOOLBAR_SECTION_PARAM);
       return params;
     });
+
+  const updateStorySettings = (changes: Partial<IStorySettings>) =>
+    setStory((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, ...changes },
+    }));
 
   const updateElement = useCallback(
     (id: string, changes: Partial<TStoryElement>) =>
@@ -142,15 +154,14 @@ export default function StoryCreation() {
         </LeftSideModal>
       )}
 
-      <StyledWorkspace
-        $rightOffset={selectedElement ? RIGHT_SIDE_MODAL_WIDTH : 0}
-      >
+      <StyledWorkspace $rightOffset={RIGHT_SIDE_MODAL_WIDTH}>
         {/* Placeholder for the upcoming device selector */}
         <StyledDeviceLabel>
           {device.label} <span>{device.ratioLabel}</span>
         </StyledDeviceLabel>
         <DeviceCanvas
           device={device}
+          background={story.settings.background}
           elements={story.elements}
           selectedElementId={selectedElementId}
           onSelectElement={setSelectedElementId}
@@ -158,7 +169,7 @@ export default function StoryCreation() {
         />
       </StyledWorkspace>
 
-      {selectedElement && (
+      {selectedElement ? (
         <ElementSettingsSideModal
           element={selectedElement}
           device={device}
@@ -168,6 +179,11 @@ export default function StoryCreation() {
           onLayoutChange={(position, size) =>
             updateElementLayout(selectedElement.id, position, size)
           }
+        />
+      ) : (
+        <StorySettingsSideModal
+          settings={story.settings}
+          onChange={updateStorySettings}
         />
       )}
     </StyledStoryCreation>

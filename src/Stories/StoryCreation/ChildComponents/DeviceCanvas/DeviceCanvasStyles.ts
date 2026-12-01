@@ -24,6 +24,9 @@ export const StyledDeviceCanvas = styled.div`
   left: 0;
   transform-origin: top left;
   background-color: ${Colors.white};
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   overflow: hidden;
 `;
 

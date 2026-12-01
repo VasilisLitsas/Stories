@@ -1,6 +1,11 @@
 import { EDeviceTypes } from "../Enums/EDeviceTypes";
 import { ETextAlign, ETextVariant } from "../Enums/EStoryElementTypes";
-import { IDevice, ISize, ITextStyle } from "../Interfaces/IStory";
+import {
+  IDevice,
+  ISize,
+  IStorySettings,
+  ITextStyle,
+} from "../Interfaces/IStory";
 
 export const DEVICES: Record<EDeviceTypes, IDevice> = {
   [EDeviceTypes.SMALL]: {
@@ -67,3 +72,21 @@ export const FONT_WEIGHT_OPTIONS = [
   { text: "Bold", value: 700 },
   { text: "Black", value: 900 },
 ];
+
+export const DEFAULT_BACKGROUND_COLOR = "#FFFFFF";
+
+export const ACCEPTED_BACKGROUND_IMAGE_TYPES =
+  "image/png,image/jpeg,image/gif,image/webp";
+
+export const createDefaultStorySettings = (): IStorySettings => ({
+  isActive: true,
+  title: "",
+  name: "",
+  altText: "",
+  startDate: new Date().toISOString(),
+  endDate: null,
+  background: {
+    color: DEFAULT_BACKGROUND_COLOR,
+    image: null,
+  },
+});

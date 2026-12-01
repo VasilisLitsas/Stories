@@ -5,6 +5,7 @@ import {
   IDevice,
   IPosition,
   ISize,
+  IStoryBackground,
   TStoryElement,
 } from "../../../../ReusableMaterial/Interfaces/IStory";
 import ResizableElement from "../ResizableElement/ResizableElement";
@@ -17,6 +18,7 @@ import {
 
 interface IProps {
   device: IDevice;
+  background: IStoryBackground;
   elements: TStoryElement[];
   selectedElementId: string | null;
   onSelectElement(id: string | null): void;
@@ -27,6 +29,7 @@ const CANVAS_AREA_PADDING = 32;
 
 export default function DeviceCanvas(props: IProps) {
   const {
+    background,
     device,
     elements,
     onChangeElementLayout,
@@ -75,6 +78,10 @@ export default function DeviceCanvas(props: IProps) {
             width: device.width,
             height: device.height,
             transform: `scale(${scale})`,
+            backgroundColor: background.color,
+            backgroundImage: background.image
+              ? `url("${background.image.url}")`
+              : undefined,
           }}
         >
           {elements.map((element) => (

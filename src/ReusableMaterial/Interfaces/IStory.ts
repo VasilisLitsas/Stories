@@ -47,8 +47,31 @@ export interface IDevice {
   height: number;
 }
 
+export interface IStoryBackgroundImage {
+  name: string;
+  // Data URL for the demo; will become the uploaded asset URL once a backend exists
+  url: string;
+}
+
+export interface IStoryBackground {
+  color: string;
+  image: IStoryBackgroundImage | null;
+}
+
+export interface IStorySettings {
+  isActive: boolean;
+  title: string;
+  name: string;
+  altText: string;
+  // ISO strings so the settings serialize cleanly to JSON
+  startDate: string | null;
+  endDate: string | null;
+  background: IStoryBackground;
+}
+
 // Shape of the story payload that will be sent to the backend
 export interface IStory {
   device: EDeviceTypes;
+  settings: IStorySettings;
   elements: TStoryElement[];
 }

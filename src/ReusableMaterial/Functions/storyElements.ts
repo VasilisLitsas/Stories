@@ -66,3 +66,24 @@ export const constrainToDevice = (
     },
   };
 };
+
+// Kendo's ColorPicker emits "rgba(r, g, b, a)"; the story stores "#RRGGBB"
+export const colorToHex = (color: string): string => {
+  if (color.startsWith("#")) return color.toUpperCase();
+
+  const channels = color.match(/\d+(\.\d+)?/g);
+  if (!channels || channels.length < 3) return color;
+
+  return `#${channels
+    .slice(0, 3)
+    .map((channel) => Math.round(Number(channel)).toString(16).padStart(2, "0"))
+    .join("")}`.toUpperCase();
+};
+
+export const readFileAsDataUrl = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
