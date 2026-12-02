@@ -7,17 +7,23 @@ import GeneralStorySettings from "./GeneralStorySettings";
 
 interface IProps {
   settings: IStorySettings;
+  appendTo: HTMLDivElement;
   onChange(changes: Partial<IStorySettings>): void;
 }
 
 // Shown on the right whenever no story element is selected
 export default function StorySettingsSideModal(props: IProps) {
-  const { onChange, settings } = props;
+  const { appendTo, onChange, settings } = props;
   const [selectedTab, setSelectedTab] = useState(0);
 
   return (
     // No title => no close button; story settings are always available
-    <SideModal onClose={() => {}} showBackdrop={false} outsideClickDisabled>
+    <SideModal
+      onClose={() => {}}
+      appendTo={appendTo}
+      showBackdrop={false}
+      outsideClickDisabled
+    >
       <Tabs
         selected={selectedTab}
         onSelect={setSelectedTab}

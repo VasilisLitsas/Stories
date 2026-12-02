@@ -32,6 +32,7 @@ import LeftSideModal from "./ChildComponents/LeftSideModal/LeftSideModal";
 import StorySettingsSideModal from "./ChildComponents/StorySettingsSideModal/StorySettingsSideModal";
 import {
   RIGHT_SIDE_MODAL_WIDTH,
+  StyledRightSideModalContainer,
   StyledStoryCreation,
   StyledWorkspace,
 } from "./StoryCreationStyles";
@@ -58,6 +59,8 @@ export default function StoryCreation() {
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
     null
   );
+  const [rightSideModalContainer, setRightSideModalContainer] =
+    useState<HTMLDivElement | null>(null);
 
   const device = DEVICES[story.device];
   const sectionParam = searchParams.get(STORY_TOOLBAR_SECTION_PARAM);
@@ -169,23 +172,29 @@ export default function StoryCreation() {
         />
       </StyledWorkspace>
 
-      {selectedElement ? (
-        <ElementSettingsSideModal
-          element={selectedElement}
-          device={device}
-          onClose={() => setSelectedElementId(null)}
-          onDelete={() => deleteElement(selectedElement.id)}
-          onUpdate={(changes) => updateElement(selectedElement.id, changes)}
-          onLayoutChange={(position, size) =>
-            updateElementLayout(selectedElement.id, position, size)
-          }
-        />
-      ) : (
-        <StorySettingsSideModal
-          settings={story.settings}
-          onChange={updateStorySettings}
-        />
-      )}
+      <StyledRightSideModalContainer ref={setRightSideModalContainer} />
+
+      {/* SideModal reads `appendTo` only on mount, so wait for the container */}
+      {rightSideModalContainer &&
+        (selectedElement ? (
+          <ElementSettingsSideModal
+            appendTo={rightSideModalContainer}
+            element={selectedElement}
+            device={device}
+            onClose={() => setSelectedElementId(null)}
+            onDelete={() => deleteElement(selectedElement.id)}
+            onUpdate={(changes) => updateElement(selectedElement.id, changes)}
+            onLayoutChange={(position, size) =>
+              updateElementLayout(selectedElement.id, position, size)
+            }
+          />
+        ) : (
+          <StorySettingsSideModal
+            appendTo={rightSideModalContainer}
+            settings={story.settings}
+            onChange={updateStorySettings}
+          />
+        ))}
     </StyledStoryCreation>
   );
 }

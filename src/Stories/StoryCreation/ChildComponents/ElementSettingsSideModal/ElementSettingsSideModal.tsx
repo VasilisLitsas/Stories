@@ -21,6 +21,7 @@ import TextSettings from "./TextSettings";
 interface IProps {
   element: TStoryElement;
   device: IDevice;
+  appendTo: HTMLDivElement;
   onClose(): void;
   onDelete(): void;
   onUpdate(changes: Partial<TStoryElement>): void;
@@ -32,8 +33,15 @@ const ELEMENT_TITLES: Record<EStoryElementType, string> = {
 };
 
 export default function ElementSettingsSideModal(props: IProps) {
-  const { device, element, onClose, onDelete, onLayoutChange, onUpdate } =
-    props;
+  const {
+    appendTo,
+    device,
+    element,
+    onClose,
+    onDelete,
+    onLayoutChange,
+    onUpdate,
+  } = props;
 
   const handleTextStyleChange = (changes: Partial<ITextStyle>) =>
     onUpdate({
@@ -44,6 +52,7 @@ export default function ElementSettingsSideModal(props: IProps) {
     <SideModal
       title={ELEMENT_TITLES[element.type]}
       onClose={onClose}
+      appendTo={appendTo}
       showBackdrop={false}
       outsideClickDisabled
       footer={

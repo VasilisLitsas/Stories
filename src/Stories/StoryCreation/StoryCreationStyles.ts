@@ -7,11 +7,32 @@ const TOP_BAR_HEIGHT = 70;
 export const RIGHT_SIDE_MODAL_WIDTH = 400;
 
 export const StyledStoryCreation = styled.div`
+  position: relative;
   display: flex;
   width: 100%;
   height: calc(100vh - ${TOP_BAR_HEIGHT}px);
   overflow: hidden;
   background-color: var(${EThemeVariables.BodyBg});
+`;
+
+// Portal target for the right side modals (katana SideModal `appendTo`)
+export const StyledRightSideModalContainer = styled.div`
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: ${RIGHT_SIDE_MODAL_WIDTH}px;
+  /* Makes this the containing block of the SideModal's position: fixed elements */
+  transform: translateZ(0);
+
+  /* portal wrapper > backdrop > dialog: fit the container instead of 100vh */
+  & > div > div {
+    bottom: 0;
+  }
+
+  & > div > div > div {
+    height: 100%;
+  }
 `;
 
 export const StyledWorkspace = styled.div<{ $rightOffset: number }>`
