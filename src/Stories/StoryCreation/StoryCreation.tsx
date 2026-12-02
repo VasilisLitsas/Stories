@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import {
-  createDefaultStorySettings,
-  DEVICES,
-} from "../../ReusableMaterial/Constants/storyConstants";
-import { EDeviceTypes } from "../../ReusableMaterial/Enums/EDeviceTypes";
+import { DEVICES } from "../../ReusableMaterial/Constants/storyConstants";
 import { ETextVariant } from "../../ReusableMaterial/Enums/EStoryElementTypes";
 import {
   EStoryToolbarSections,
@@ -18,7 +14,6 @@ import {
 import {
   IPosition,
   ISize,
-  IStory,
   IStorySettings,
   TStoryElement,
 } from "../../ReusableMaterial/Interfaces/IStory";
@@ -36,6 +31,7 @@ import {
   StyledStoryCreation,
   StyledWorkspace,
 } from "./StoryCreationStyles";
+import { useStoryCreationContext } from "./storyCreationContext";
 
 const isEditableTarget = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -51,11 +47,7 @@ const ARROW_KEY_DELTAS: Record<string, IPosition> = {
 
 export default function StoryCreation() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [story, setStory] = useState<IStory>({
-    device: EDeviceTypes.SMALL,
-    settings: createDefaultStorySettings(),
-    elements: [],
-  });
+  const { story, setStory } = useStoryCreationContext();
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
     null
   );
