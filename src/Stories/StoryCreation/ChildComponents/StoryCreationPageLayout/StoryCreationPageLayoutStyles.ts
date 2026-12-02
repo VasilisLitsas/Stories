@@ -7,7 +7,7 @@ export const StyledTopBarActions = styled.div`
   height: 100%;
   padding: 0 8px;
 
-  & > button {
-    height: 36px;
-  }
+  // & > button {
+  //   height: 36px;
+  // }
 `;

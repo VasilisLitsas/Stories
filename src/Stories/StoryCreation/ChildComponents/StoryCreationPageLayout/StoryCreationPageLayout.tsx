@@ -5,6 +5,7 @@ import {
   Button,
   EButtonAppearance,
   EButtonFillType,
+  EButtonSizes,
 } from "@xm-package-katana-ui/buttons";
 import { EIcons } from "@xm-package-katana-ui/icons";
 import { Colors, ThemeContext } from "@xm-package-katana-ui/katana-theme";
@@ -86,12 +87,14 @@ export default function StoryCreationPageLayout() {
               icon={EIcons.SIGN_OUT_ALT}
               appearance={EButtonAppearance.cancelation}
               fillType={EButtonFillType.outlined}
+              size={EButtonSizes.LARGE}
               onClick={() => setShowExitConfirmation(true)}
             />
             <Button
               text="Save"
               icon={EIcons.SAVE}
-              appearance={EButtonAppearance.primary}
+              size={EButtonSizes.LARGE}
+              appearance={EButtonAppearance.success}
               onClick={handleSave}
             />
           </StyledTopBarActions>
@@ -124,7 +127,7 @@ export default function StoryCreationPageLayout() {
           </Link>
         ),
       };
-    }
+    },
   );
 
   const sideBarItems: ISideBar = {
