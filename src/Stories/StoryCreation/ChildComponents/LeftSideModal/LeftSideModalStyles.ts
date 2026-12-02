@@ -20,7 +20,7 @@ export const StyledLeftSideModal = styled.aside<{ $width: number }>`
   height: 100%;
   box-sizing: border-box;
   border-right: 1px solid var(${EThemeVariables.BorderColor});
-  background-color: var(${EThemeVariables.ContentBg});
+  background-color: var(${EThemeVariables.ModalBg});
   animation: ${slideFromLeft} 150ms ease-out;
   z-index: 2;
 `;

@@ -34,7 +34,7 @@ export default function TextElementsToolbar(props: IProps) {
         </StyledAddTextButton>
       ))}
       <StyledToolbarHint>
-        Click an option to add it to the center of the story.
+        Click an option to add it on the story
       </StyledToolbarHint>
     </StyledToolbarList>
   );
