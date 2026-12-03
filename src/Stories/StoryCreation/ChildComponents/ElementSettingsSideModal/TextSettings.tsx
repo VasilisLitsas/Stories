@@ -4,12 +4,9 @@ import {
   EButtonSizes,
 } from "@xm-package-katana-ui/buttons";
 import { DropdownList } from "@xm-package-katana-ui/dropdowns";
-import {
-  ColorPicker,
-  NumericInput,
-  TextArea,
-} from "@xm-package-katana-ui/inputs";
+import { NumericInput, TextArea } from "@xm-package-katana-ui/inputs";
 
+import AutoApplyColorPicker from "../../../../ReusableComponents/CustomComponents/AutoApplyColorPicker/AutoApplyColorPicker";
 import { FONT_WEIGHT_OPTIONS } from "../../../../ReusableMaterial/Constants/storyConstants";
 import { ETextAlign } from "../../../../ReusableMaterial/Enums/EStoryElementTypes";
 import {
@@ -79,10 +76,10 @@ export default function TextSettings(props: IProps) {
           />
         </StyledSettingsGrid>
 
-        <ColorPicker
+        <AutoApplyColorPicker
           label="Color"
           value={style.color}
-          onChange={(e) => onStyleChange({ color: e.value })}
+          onChange={(color) => onStyleChange({ color })}
         />
 
         <div>

@@ -73,11 +73,12 @@ export const StyledLabelWithInfo = styled.span`
   gap: 6px;
 `;
 
-// Shrinks the katana/kendo ColorPicker down to a compact swatch + caret
+// Shrinks the katana/kendo ColorPicker down to a compact color swatch
 export const StyledColorSwatch = styled.div`
   flex: 0 0 auto;
 
   & > div,
+  & > div > div,
   & .xm-color-picker,
   & .k-colorpicker {
     width: auto !important;

@@ -1,8 +1,8 @@
 import { IconButton } from "@xm-package-katana-ui/buttons";
 import { EIcons } from "@xm-package-katana-ui/icons";
-import { ColorPicker } from "@xm-package-katana-ui/inputs";
 import { ChangeEvent, useRef } from "react";
 
+import AutoApplyColorPicker from "../../../../ReusableComponents/CustomComponents/AutoApplyColorPicker/AutoApplyColorPicker";
 import { ACCEPTED_BACKGROUND_IMAGE_TYPES } from "../../../../ReusableMaterial/Constants/storyConstants";
 import {
   colorToHex,
@@ -78,11 +78,11 @@ export default function BackgroundSettings(props: IProps) {
         Color
         <StyledValueBox>
           <StyledColorSwatch>
-            <ColorPicker
+            <AutoApplyColorPicker
               value={background.color}
               views={["gradient"]}
               gradientSettings={{ opacity: false }}
-              onChange={(e) => onChange({ color: colorToHex(e.value) })}
+              onChange={(color) => onChange({ color: colorToHex(color) })}
             />
           </StyledColorSwatch>
           <StyledColorValue>{background.color}</StyledColorValue>

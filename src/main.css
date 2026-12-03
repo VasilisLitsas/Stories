@@ -183,3 +183,13 @@ svg.fa-circle-info {
   font-style: normal !important;
   margin-top: 0.25rem !important;
 }
+
+/* AutoApplyColorPicker: colors apply live, opened by clicking the swatch */
+.auto-apply-color-picker .k-colorpicker {
+  cursor: pointer;
+}
+
+.auto-apply-color-picker .k-colorpicker .k-input-button,
+.auto-apply-color-picker-popup .k-coloreditor-footer {
+  display: none;
+}

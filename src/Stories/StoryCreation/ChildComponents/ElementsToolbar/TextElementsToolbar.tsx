@@ -34,7 +34,7 @@ export default function TextElementsToolbar(props: IProps) {
         </StyledAddTextButton>
       ))}
       <StyledToolbarHint>
-        Click an option to add it on the story
+        Click an element to add it on the canvas
       </StyledToolbarHint>
     </StyledToolbarList>
   );
