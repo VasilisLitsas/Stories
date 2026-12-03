@@ -8,7 +8,11 @@ import {
   EButtonSizes,
 } from "@xm-package-katana-ui/buttons";
 import { EIcons } from "@xm-package-katana-ui/icons";
-import { Colors, ThemeContext } from "@xm-package-katana-ui/katana-theme";
+import {
+  Colors,
+  EThemeVariables,
+  ThemeContext,
+} from "@xm-package-katana-ui/katana-theme";
 import { ConfirmationModal } from "@xm-package-katana-ui/modals";
 import {
   ESideBarItemType,
@@ -68,9 +72,9 @@ export default function StoryCreationPageLayout() {
         visible: true,
         node: (
           <StyledDiv
-            fontSize="12px"
+            fontSize="16px"
             minWidth={"130px"}
-            color={theme === "dark" ? Colors.gray40 : Colors.gray80}
+            color={EThemeVariables.TextColor}
           >
             Story Studio v{packageJson.version}
           </StyledDiv>
