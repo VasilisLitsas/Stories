@@ -1,21 +1,29 @@
 import { Colors, EThemeVariables } from "@xm-package-katana-ui/katana-theme";
 import styled from "styled-components";
 
-export const StyledCanvasArea = styled.div`
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-export const StyledDeviceFrame = styled.div`
+export const StyledDeviceFrame = styled.div<{ $active: boolean }>`
   position: relative;
   flex: 0 0 auto;
   border-radius: 12px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
   overflow: hidden;
+  cursor: ${({ $active }) => ($active ? "default" : "pointer")};
+
+  /* Drawn above the canvas so the story background doesn't cover it */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid
+      ${({ $active }) =>
+        $active ? `var(${EThemeVariables.ActiveBorderColor})` : "transparent"};
+    pointer-events: none;
+  }
+
+  &:hover::after {
+    border-color: var(${EThemeVariables.ActiveBorderColor});
+  }
 `;
 
 export const StyledDeviceCanvas = styled.div`

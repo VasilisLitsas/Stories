@@ -12,18 +12,23 @@ import {
   createTextElement,
 } from "../../ReusableMaterial/Functions/storyElements";
 import {
+  createStory,
+  duplicateStory,
+} from "../../ReusableMaterial/Functions/storyGroup";
+import {
   IPosition,
   ISize,
+  IStory,
   IStorySettings,
   TStoryElement,
 } from "../../ReusableMaterial/Interfaces/IStory";
-import DeviceCanvas from "./ChildComponents/DeviceCanvas/DeviceCanvas";
 import { StyledDeviceLabel } from "./ChildComponents/DeviceCanvas/DeviceCanvasStyles";
 import ElementSettingsSideModal from "./ChildComponents/ElementSettingsSideModal/ElementSettingsSideModal";
 import ElementsToolbar, {
   TOOLBAR_SECTION_TITLES,
 } from "./ChildComponents/ElementsToolbar/ElementsToolbar";
 import LeftSideModal from "./ChildComponents/LeftSideModal/LeftSideModal";
+import StoryGroupCanvas from "./ChildComponents/StoryGroupCanvas/StoryGroupCanvas";
 import StorySettingsSideModal from "./ChildComponents/StorySettingsSideModal/StorySettingsSideModal";
 import {
   RIGHT_SIDE_MODAL_WIDTH,
@@ -47,14 +52,22 @@ const ARROW_KEY_DELTAS: Record<string, IPosition> = {
 
 export default function StoryCreation() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { story, setStory } = useStoryCreationContext();
+  const { setStoryGroup, storyGroup } = useStoryCreationContext();
+  const { stories } = storyGroup;
+  // The last story is the one being edited by default
+  const [activeStoryId, setActiveStoryId] = useState(
+    () => stories[stories.length - 1].id
+  );
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
     null
   );
   const [rightSideModalContainer, setRightSideModalContainer] =
     useState<HTMLDivElement | null>(null);
 
-  const device = DEVICES[story.device];
+  const device = DEVICES[storyGroup.device];
+  const story =
+    stories.find(({ id }) => id === activeStoryId) ??
+    stories[stories.length - 1];
   const sectionParam = searchParams.get(STORY_TOOLBAR_SECTION_PARAM);
   const activeSection = Object.values(EStoryToolbarSections).find(
     (section) => section === sectionParam
@@ -70,21 +83,73 @@ export default function StoryCreation() {
       return params;
     });
 
+  const updateActiveStory = useCallback(
+    (updater: (prev: IStory) => IStory) =>
+      setStoryGroup((prev) => ({
+        ...prev,
+        stories: prev.stories.map((s) => (s.id === story.id ? updater(s) : s)),
+      })),
+    [setStoryGroup, story.id]
+  );
+
+  const activateStory = (id: string) => {
+    setActiveStoryId(id);
+    setSelectedElementId(null);
+  };
+
+  const addStory = () => {
+    const newStory = createStory();
+    setStoryGroup((prev) => ({
+      ...prev,
+      stories: [...prev.stories, newStory],
+    }));
+    activateStory(newStory.id);
+  };
+
+  const duplicateGroupStory = (id: string) => {
+    const source = stories.find((s) => s.id === id);
+    if (!source) return;
+
+    const copy = duplicateStory(source);
+    setStoryGroup((prev) => {
+      const index = prev.stories.findIndex((s) => s.id === id);
+      const next = [...prev.stories];
+      next.splice(index + 1, 0, copy);
+      return { ...prev, stories: next };
+    });
+    activateStory(copy.id);
+  };
+
+  const deleteStory = (id: string) => {
+    if (stories.length <= 1) return;
+
+    const index = stories.findIndex((s) => s.id === id);
+    const remaining = stories.filter((s) => s.id !== id);
+    setStoryGroup((prev) => ({
+      ...prev,
+      stories: prev.stories.filter((s) => s.id !== id),
+    }));
+    if (id === story.id) {
+      // Prefer the previous story, like the one that was next to it
+      activateStory(remaining[Math.max(0, index - 1)].id);
+    }
+  };
+
   const updateStorySettings = (changes: Partial<IStorySettings>) =>
-    setStory((prev) => ({
+    updateActiveStory((prev) => ({
       ...prev,
       settings: { ...prev.settings, ...changes },
     }));
 
   const updateElement = useCallback(
     (id: string, changes: Partial<TStoryElement>) =>
-      setStory((prev) => ({
+      updateActiveStory((prev) => ({
         ...prev,
         elements: prev.elements.map((el) =>
           el.id === id ? ({ ...el, ...changes } as TStoryElement) : el
         ),
       })),
-    []
+    [updateActiveStory]
   );
 
   const updateElementLayout = useCallback(
@@ -93,17 +158,23 @@ export default function StoryCreation() {
     [updateElement, device]
   );
 
-  const deleteElement = useCallback((id: string) => {
-    setStory((prev) => ({
-      ...prev,
-      elements: prev.elements.filter((el) => el.id !== id),
-    }));
-    setSelectedElementId(null);
-  }, []);
+  const deleteElement = useCallback(
+    (id: string) => {
+      updateActiveStory((prev) => ({
+        ...prev,
+        elements: prev.elements.filter((el) => el.id !== id),
+      }));
+      setSelectedElementId(null);
+    },
+    [updateActiveStory]
+  );
 
   const addTextElement = (variant: ETextVariant) => {
     const element = createTextElement(variant, device, story.elements);
-    setStory((prev) => ({ ...prev, elements: [...prev.elements, element] }));
+    updateActiveStory((prev) => ({
+      ...prev,
+      elements: [...prev.elements, element],
+    }));
     setSelectedElementId(element.id);
   };
 
@@ -154,13 +225,17 @@ export default function StoryCreation() {
         <StyledDeviceLabel>
           {device.label} <span>{device.ratioLabel}</span>
         </StyledDeviceLabel>
-        <DeviceCanvas
+        <StoryGroupCanvas
           device={device}
-          background={story.settings.background}
-          elements={story.elements}
+          stories={stories}
+          activeStoryId={story.id}
           selectedElementId={selectedElementId}
+          onActivateStory={activateStory}
           onSelectElement={setSelectedElementId}
           onChangeElementLayout={updateElementLayout}
+          onAddStory={addStory}
+          onDuplicateStory={duplicateGroupStory}
+          onDeleteStory={deleteStory}
         />
       </StyledWorkspace>
 

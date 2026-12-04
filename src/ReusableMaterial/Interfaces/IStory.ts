@@ -69,9 +69,15 @@ export interface IStorySettings {
   background: IStoryBackground;
 }
 
-// Shape of the story payload that will be sent to the backend
 export interface IStory {
-  device: EDeviceTypes;
+  id: string;
   settings: IStorySettings;
   elements: TStoryElement[];
+}
+
+// Shape of the payload that will be sent to the backend.
+// All stories of a group share the same device so they can be played in sequence.
+export interface IStoryGroup {
+  device: EDeviceTypes;
+  stories: IStory[];
 }

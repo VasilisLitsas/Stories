@@ -27,13 +27,12 @@ import { Link, Outlet, useSearchParams } from "react-router";
 import packageJson from "../../../../../package.json";
 import bigLogo from "../../../../Assets/images/xmGlobalLogoFull.svg";
 import smallLogo from "../../../../Assets/images/xmGlobalLogoSmall.svg";
-import { createDefaultStorySettings } from "../../../../ReusableMaterial/Constants/storyConstants";
-import { EDeviceTypes } from "../../../../ReusableMaterial/Enums/EDeviceTypes";
 import {
   EStoryToolbarSections,
   STORY_TOOLBAR_SECTION_PARAM,
 } from "../../../../ReusableMaterial/Enums/EStoryToolbarSections";
-import { IStory } from "../../../../ReusableMaterial/Interfaces/IStory";
+import { createStoryGroup } from "../../../../ReusableMaterial/Functions/storyGroup";
+import { IStoryGroup } from "../../../../ReusableMaterial/Interfaces/IStory";
 import { StyledDiv } from "../../../../Styles/BlockElements/Divs/ReusableDivs";
 import { PageWrapper } from "../../../../Styles/ComponentLayouts/PageWrapper/PageWrapper";
 import { IStoryCreationContext } from "../../storyCreationContext";
@@ -54,16 +53,17 @@ export default function StoryCreationPageLayout() {
   const { theme } = useContext(ThemeContext);
   const [searchParams] = useSearchParams();
   const activeSection = searchParams.get(STORY_TOOLBAR_SECTION_PARAM);
-  const [story, setStory] = useState<IStory>({
-    device: EDeviceTypes.SMALL,
-    settings: createDefaultStorySettings(),
-    elements: [],
-  });
+  const [storyGroup, setStoryGroup] = useState<IStoryGroup>(() =>
+    createStoryGroup(),
+  );
   const [showExitConfirmation, setShowExitConfirmation] = useState(false);
-  const outletContext: IStoryCreationContext = { story, setStory };
+  const outletContext: IStoryCreationContext = {
+    storyGroup,
+    setStoryGroup,
+  };
 
   // TODO: replace with the actual save / exit flows
-  const handleSave = () => console.log(JSON.stringify(story, null, 2));
+  const handleSave = () => console.log(JSON.stringify(storyGroup, null, 2));
   const handleExit = () => location.reload();
 
   const topBarItems: ITopBar = {
