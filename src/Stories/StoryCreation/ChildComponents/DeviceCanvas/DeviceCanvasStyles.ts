@@ -37,20 +37,3 @@ export const StyledDeviceCanvas = styled.div`
   background-repeat: no-repeat;
   overflow: hidden;
 `;
-
-export const StyledDeviceLabel = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
-  border: 1px solid var(${EThemeVariables.BorderColor});
-  border-radius: 6px;
-  font-size: 12px;
-  color: var(${EThemeVariables.HeadingsColor});
-
-  & span {
-    padding: 1px 6px;
-    border-radius: 4px;
-    background-color: var(${EThemeVariables.HoverStateBg});
-  }
-`;

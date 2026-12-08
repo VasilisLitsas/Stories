@@ -22,7 +22,6 @@ import {
   IStorySettings,
   TStoryElement,
 } from "../../ReusableMaterial/Interfaces/IStory";
-import { StyledDeviceLabel } from "./ChildComponents/DeviceCanvas/DeviceCanvasStyles";
 import ElementSettingsSideModal from "./ChildComponents/ElementSettingsSideModal/ElementSettingsSideModal";
 import ElementsToolbar, {
   TOOLBAR_SECTION_TITLES,
@@ -221,10 +220,6 @@ export default function StoryCreation() {
       )}
 
       <StyledWorkspace $rightOffset={RIGHT_SIDE_MODAL_WIDTH}>
-        {/* Placeholder for the upcoming device selector */}
-        <StyledDeviceLabel>
-          {device.label} <span>{device.ratioLabel}</span>
-        </StyledDeviceLabel>
         <StoryGroupCanvas
           device={device}
           stories={stories}
