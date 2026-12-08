@@ -5,10 +5,11 @@ import { EIcons } from "@xm-package-katana-ui/icons";
 
 import packageJson from "../../../../../package.json";
 import logo from "../../../../Assets/images/xmGlobalLogoFull.svg";
+import { EDeviceTypes } from "../../../../ReusableMaterial/Enums/EDeviceTypes";
 import { IDevice } from "../../../../ReusableMaterial/Interfaces/IStory";
+import DeviceDropdown from "./DeviceDropdown";
 import {
   StyledBrand,
-  StyledDeviceRatio,
   StyledTopBar,
   StyledTopBarButton,
   StyledTopBarSection,
@@ -18,12 +19,14 @@ import { StyledSpan } from "../../../../Styles/BlockElements/Spans/ReusableSpans
 
 interface IStoryCreationTopBarProps {
   device: IDevice;
+  onChangeDevice: (device: EDeviceTypes) => void;
   onExit: () => void;
   onSave: () => void;
 }
 
 export default function StoryCreationTopBar({
   device,
+  onChangeDevice,
   onExit,
   onSave,
 }: IStoryCreationTopBarProps) {
@@ -39,11 +42,7 @@ export default function StoryCreationTopBar({
       </StyledTopBarSection>
 
       <StyledTopBarSection $justify="center">
-        {/* TODO: turn into the device size dropdown */}
-        <StyledTopBarButton type="button" title="Device size">
-          {device.label}
-          <StyledDeviceRatio>{device.ratioLabel}</StyledDeviceRatio>
-        </StyledTopBarButton>
+        <DeviceDropdown device={device} onChange={onChangeDevice} />
         <StyledDiv>|</StyledDiv>
         {/* TODO: implement the story group preview */}
         <StyledTopBarButton type="button">

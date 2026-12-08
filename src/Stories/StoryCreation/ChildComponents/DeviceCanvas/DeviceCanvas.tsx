@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { EStoryElementType } from "../../../../ReusableMaterial/Enums/EStoryElementTypes";
 import {
   IDevice,
@@ -6,9 +8,17 @@ import {
   IStoryBackground,
   TStoryElement,
 } from "../../../../ReusableMaterial/Interfaces/IStory";
+import {
+  getSafeZone,
+  isOutsideSafeZone,
+} from "../../../../ReusableMaterial/Functions/storyElements";
 import ResizableElement from "../ResizableElement/ResizableElement";
 import TextElement from "../TextElement/TextElement";
-import { StyledDeviceCanvas, StyledDeviceFrame } from "./DeviceCanvasStyles";
+import {
+  StyledDeviceCanvas,
+  StyledDeviceFrame,
+  StyledUnsafeArea,
+} from "./DeviceCanvasStyles";
 
 interface IProps {
   device: IDevice;
@@ -35,6 +45,21 @@ export default function DeviceCanvas(props: IProps) {
     scale,
     selectedElementId,
   } = props;
+  const [interactingElementId, setInteractingElementId] = useState<
+    string | null
+  >(null);
+
+  const interactingElement = elements.find(
+    (el) => el.id === interactingElementId
+  );
+  const showSafeZone =
+    !!interactingElement &&
+    isOutsideSafeZone(
+      interactingElement.position,
+      interactingElement.size,
+      device
+    );
+  const safeZone = getSafeZone(device);
 
   return (
     <StyledDeviceFrame
@@ -77,12 +102,29 @@ export default function DeviceCanvas(props: IProps) {
             onChange={(position, size) =>
               onChangeElementLayout(element.id, position, size)
             }
+            onInteractionChange={(interacting) =>
+              setInteractingElementId((prev) =>
+                interacting ? element.id : prev === element.id ? null : prev
+              )
+            }
           >
             {element.type === EStoryElementType.TEXT && (
               <TextElement element={element} />
             )}
           </ResizableElement>
         ))}
+        {showSafeZone && (
+          <>
+            <StyledUnsafeArea
+              data-testid="unsafe-area-top"
+              style={{ top: 0, height: safeZone.top }}
+            />
+            <StyledUnsafeArea
+              data-testid="unsafe-area-bottom"
+              style={{ top: safeZone.bottom, bottom: 0 }}
+            />
+          </>
+        )}
       </StyledDeviceCanvas>
     </StyledDeviceFrame>
   );

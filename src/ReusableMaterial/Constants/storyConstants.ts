@@ -1,4 +1,4 @@
-import { EDeviceTypes } from "../Enums/EDeviceTypes";
+import { EDevicePlatforms, EDeviceTypes } from "../Enums/EDeviceTypes";
 import { ETextAlign, ETextVariant } from "../Enums/EStoryElementTypes";
 import {
   IDevice,
@@ -7,14 +7,60 @@ import {
   ITextStyle,
 } from "../Interfaces/IStory";
 
+const DEVICE_WIDTH = 360;
+
+// Heights follow each device's 9:N aspect ratio for the shared width
 export const DEVICES: Record<EDeviceTypes, IDevice> = {
-  [EDeviceTypes.SMALL]: {
-    type: EDeviceTypes.SMALL,
+  [EDeviceTypes.IOS_SMALL]: {
+    type: EDeviceTypes.IOS_SMALL,
+    platform: EDevicePlatforms.IOS,
     label: "Small Device",
     ratioLabel: "9:16",
-    width: 360,
+    width: DEVICE_WIDTH,
     height: 640,
   },
+  [EDeviceTypes.IOS_LARGE]: {
+    type: EDeviceTypes.IOS_LARGE,
+    platform: EDevicePlatforms.IOS,
+    label: "Large Device",
+    ratioLabel: "9:19.5",
+    width: DEVICE_WIDTH,
+    height: 780,
+  },
+  [EDeviceTypes.ANDROID_SMALL]: {
+    type: EDeviceTypes.ANDROID_SMALL,
+    platform: EDevicePlatforms.ANDROID,
+    label: "Small Device",
+    ratioLabel: "9:16",
+    width: DEVICE_WIDTH,
+    height: 640,
+  },
+  [EDeviceTypes.ANDROID_MEDIUM]: {
+    type: EDeviceTypes.ANDROID_MEDIUM,
+    platform: EDevicePlatforms.ANDROID,
+    label: "Medium Device",
+    ratioLabel: "9:18",
+    width: DEVICE_WIDTH,
+    height: 720,
+  },
+  [EDeviceTypes.ANDROID_LARGE]: {
+    type: EDeviceTypes.ANDROID_LARGE,
+    platform: EDevicePlatforms.ANDROID,
+    label: "Large Device",
+    ratioLabel: "9:20",
+    width: DEVICE_WIDTH,
+    height: 800,
+  },
+};
+
+export const DEFAULT_DEVICE = EDeviceTypes.IOS_SMALL;
+
+// Storyly design guide, measured on a 1080x2160 creative: the Story Bar header
+// covers ~250px at the top and the swipe-up area ~460px at the bottom.
+// https://docs.storyly.io/docs/story-design-guide
+export const SAFE_ZONE_INSETS = {
+  top: 250 / 2160,
+  bottom: 460 / 2160,
 };
 
 export const MIN_ELEMENT_SIZE: ISize = { width: 40, height: 24 };

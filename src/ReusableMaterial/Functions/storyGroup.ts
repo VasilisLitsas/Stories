@@ -1,6 +1,11 @@
-import { createDefaultStorySettings } from "../Constants/storyConstants";
+import {
+  createDefaultStorySettings,
+  DEFAULT_DEVICE,
+  DEVICES,
+} from "../Constants/storyConstants";
 import { EDeviceTypes } from "../Enums/EDeviceTypes";
-import { IStory, IStoryGroup } from "../Interfaces/IStory";
+import { IStory, IStoryGroup, TStoryElement } from "../Interfaces/IStory";
+import { constrainToDevice } from "./storyElements";
 
 export const createStory = (): IStory => ({
   id: crypto.randomUUID(),
@@ -9,7 +14,7 @@ export const createStory = (): IStory => ({
 });
 
 export const createStoryGroup = (
-  device: EDeviceTypes = EDeviceTypes.SMALL
+  device: EDeviceTypes = DEFAULT_DEVICE
 ): IStoryGroup => ({
   device,
   stories: [createStory()],
@@ -22,5 +27,27 @@ export const duplicateStory = (story: IStory): IStory => {
     ...copy,
     id: crypto.randomUUID(),
     elements: copy.elements.map((el) => ({ ...el, id: crypto.randomUUID() })),
+  };
+};
+
+// All stories share the group's device, so every element is re-fitted into the new bounds
+export const changeStoryGroupDevice = (
+  group: IStoryGroup,
+  deviceType: EDeviceTypes
+): IStoryGroup => {
+  const device = DEVICES[deviceType];
+  return {
+    ...group,
+    device: deviceType,
+    stories: group.stories.map((story) => ({
+      ...story,
+      elements: story.elements.map(
+        (el) =>
+          ({
+            ...el,
+            ...constrainToDevice(el.position, el.size, device),
+          }) as TStoryElement
+      ),
+    })),
   };
 };

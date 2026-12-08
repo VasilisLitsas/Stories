@@ -139,3 +139,62 @@ export const StyledSideBarItem = styled.div<{ $active: boolean }>`
     }
   }
 `;
+
+export const StyledDeviceDropdown = styled.div`
+  position: relative;
+
+  & > button > svg {
+    font-size: 11px;
+    color: ${Colors.gray40};
+  }
+`;
+
+export const StyledDeviceMenu = styled.div`
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 200px;
+  padding: 4px 0;
+  border: 1px solid ${Colors.gray70};
+  border-radius: 8px;
+  background-color: ${Colors.gray90};
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 105;
+`;
+
+export const StyledDeviceMenuGroup = styled.div`
+  padding: 6px 0;
+
+  & + & {
+    border-top: 1px solid ${Colors.gray70};
+  }
+`;
+
+export const StyledDeviceMenuGroupLabel = styled.div`
+  padding: 4px 14px 6px;
+  font-size: 12px;
+  color: ${Colors.gray50};
+`;
+
+export const StyledDeviceMenuOption = styled.button<{ $selected: boolean }>`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 7px 14px;
+  border: none;
+  background-color: ${({ $selected }) =>
+    $selected ? Colors.gray85 : "transparent"};
+  font-size: 13px;
+  text-align: left;
+  color: ${Colors.white};
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: ${Colors.gray85};
+    outline: none;
+  }
+`;

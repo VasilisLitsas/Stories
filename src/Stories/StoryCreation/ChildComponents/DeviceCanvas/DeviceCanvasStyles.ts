@@ -37,3 +37,12 @@ export const StyledDeviceCanvas = styled.div`
   background-repeat: no-repeat;
   overflow: hidden;
 `;
+
+// Areas covered by the Story Bar header / swipe-up UI, shown while an element leaves the safe zone
+export const StyledUnsafeArea = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-color: rgba(128, 128, 128, 0.55);
+  pointer-events: none;
+`;

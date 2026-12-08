@@ -28,6 +28,7 @@ interface IProps {
   label: string;
   onSelect(): void;
   onChange(position: IPosition, size: ISize): void;
+  onInteractionChange?(interacting: boolean): void;
   children: ReactNode;
 }
 
@@ -84,6 +85,7 @@ export default function ResizableElement(props: IProps) {
     device,
     label,
     onChange,
+    onInteractionChange,
     onSelect,
     position,
     scale,
@@ -93,10 +95,17 @@ export default function ResizableElement(props: IProps) {
 
   const [interaction, setInteraction] = useState<IInteraction | null>(null);
   const onChangeRef = useRef(onChange);
+  const onInteractionChangeRef = useRef(onInteractionChange);
+  const isInteracting = interaction !== null;
 
   useEffect(() => {
     onChangeRef.current = onChange;
-  }, [onChange]);
+    onInteractionChangeRef.current = onInteractionChange;
+  }, [onChange, onInteractionChange]);
+
+  useEffect(() => {
+    onInteractionChangeRef.current?.(isInteracting);
+  }, [isInteracting]);
 
   useEffect(() => {
     if (!interaction) return;

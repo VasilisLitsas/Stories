@@ -3,7 +3,7 @@ import {
   ETextAlign,
   ETextVariant,
 } from "../Enums/EStoryElementTypes";
-import { EDeviceTypes } from "../Enums/EDeviceTypes";
+import { EDevicePlatforms, EDeviceTypes } from "../Enums/EDeviceTypes";
 
 export interface IPosition {
   x: number;
@@ -41,6 +41,7 @@ export type TStoryElement = IStoryTextElement;
 
 export interface IDevice {
   type: EDeviceTypes;
+  platform: EDevicePlatforms;
   label: string;
   ratioLabel: string;
   width: number;

@@ -3,7 +3,10 @@ import { useState } from "react";
 import { Outlet } from "react-router";
 
 import { DEVICES } from "../../../../ReusableMaterial/Constants/storyConstants";
-import { createStoryGroup } from "../../../../ReusableMaterial/Functions/storyGroup";
+import {
+  changeStoryGroupDevice,
+  createStoryGroup,
+} from "../../../../ReusableMaterial/Functions/storyGroup";
 import { IStoryGroup } from "../../../../ReusableMaterial/Interfaces/IStory";
 import { IStoryCreationContext } from "../../storyCreationContext";
 import {
@@ -31,6 +34,9 @@ export default function StoryCreationPageLayout() {
     <StyledStoryCreationLayout>
       <StoryCreationTopBar
         device={DEVICES[storyGroup.device]}
+        onChangeDevice={(device) =>
+          setStoryGroup((prev) => changeStoryGroupDevice(prev, device))
+        }
         onExit={() => setShowExitConfirmation(true)}
         onSave={handleSave}
       />

@@ -1,5 +1,6 @@
 import {
   MIN_ELEMENT_SIZE,
+  SAFE_ZONE_INSETS,
   NEW_ELEMENT_CASCADE_OFFSET,
   TEXT_PRESETS,
 } from "../Constants/storyConstants";
@@ -65,6 +66,21 @@ export const constrainToDevice = (
       y: clamp(position.y, 0, device.height - height),
     },
   };
+};
+
+// Pixel bounds of the area that isn't covered by the Story Bar UI
+export const getSafeZone = (device: IDevice) => ({
+  top: Math.round(device.height * SAFE_ZONE_INSETS.top),
+  bottom: Math.round(device.height * (1 - SAFE_ZONE_INSETS.bottom)),
+});
+
+export const isOutsideSafeZone = (
+  { y }: IPosition,
+  { height }: ISize,
+  device: IDevice
+) => {
+  const safeZone = getSafeZone(device);
+  return y < safeZone.top || y + height > safeZone.bottom;
 };
 
 // Kendo's ColorPicker emits "rgba(r, g, b, a)"; the story stores "#RRGGBB"
