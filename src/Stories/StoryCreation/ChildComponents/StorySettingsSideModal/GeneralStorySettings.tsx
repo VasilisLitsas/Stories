@@ -3,6 +3,7 @@ import { EIcons, Icon } from "@xm-package-katana-ui/icons";
 import { Input, Switch } from "@xm-package-katana-ui/inputs";
 import { Tooltip } from "@xm-package-katana-ui/popups";
 
+import { EBackgroundPosition } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
 import {
   IStoryBackground,
   IStorySettings,
@@ -13,12 +14,13 @@ import BackgroundSettings from "./BackgroundSettings";
 interface IProps {
   settings: IStorySettings;
   onChange(changes: Partial<IStorySettings>): void;
+  onPreviewBackgroundPosition(position: EBackgroundPosition | null): void;
 }
 
 const toDate = (value: string | null) => (value ? new Date(value) : null);
 
 export default function GeneralStorySettings(props: IProps) {
-  const { onChange, settings } = props;
+  const { onChange, onPreviewBackgroundPosition, settings } = props;
   const startDate = toDate(settings.startDate);
   const endDate = toDate(settings.endDate);
 
@@ -88,6 +90,7 @@ export default function GeneralStorySettings(props: IProps) {
       <BackgroundSettings
         background={settings.background}
         onChange={handleBackgroundChange}
+        onPreviewPosition={onPreviewBackgroundPosition}
       />
     </>
   );

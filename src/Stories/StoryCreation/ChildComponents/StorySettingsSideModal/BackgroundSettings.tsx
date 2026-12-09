@@ -13,8 +13,9 @@ import { EThemeVariables } from "@xm-package-katana-ui/katana-theme";
 import {
   ChangeEvent,
   cloneElement,
-  CSSProperties,
+  HTMLAttributes,
   ReactElement,
+  useEffect,
   useRef,
 } from "react";
 
@@ -26,6 +27,7 @@ import {
   DEFAULT_BACKGROUND_MEDIA_LAYOUT,
 } from "../../../../ReusableMaterial/Constants/storyConstants";
 import {
+  EBackgroundPosition,
   EBackgroundSizing,
   EStoryMediaType,
 } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
@@ -55,28 +57,48 @@ import {
 interface IProps {
   background: IStoryBackground;
   onChange(changes: Partial<IStoryBackground>): void;
+  // Temporary canvas preview while hovering a position option (null clears it)
+  onPreviewPosition(position: EBackgroundPosition | null): void;
 }
 
-// Divider above the first item of each row (Left, Bottom Left) of the 3x3 grid
-const renderPositionItem = (
-  li: ReactElement<HTMLLIElement>,
-  itemProps: ListItemProps
-) => {
-  if (itemProps.index === 0 || itemProps.index % 3 !== 0) return li;
-
-  // Kendo types `li` as HTMLLIElement props; it is a regular <li> element
-  const item = li as unknown as ReactElement<{ style?: CSSProperties }>;
-  return cloneElement(item, {
-    style: {
-      ...item.props.style,
-      borderTop: `1px solid var(${EThemeVariables.BorderColor})`,
-    },
-  });
-};
+// Katana's DropdownList doesn't type `popupSettings`, but forwards it to Kendo.
+// Same settings katana uses, plus an auto height so all 9 options are visible.
+const POSITION_DROPDOWN_EXTRA_PROPS = {
+  popupSettings: {
+    animate: false,
+    className: "dropdowns-animation__container",
+    height: "auto",
+  },
+} as object;
 
 export default function BackgroundSettings(props: IProps) {
-  const { background, onChange } = props;
+  const { background, onChange, onPreviewPosition } = props;
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Never leave a stale preview behind
+  useEffect(() => () => onPreviewPosition(null), [onPreviewPosition]);
+
+  // Previews the hovered position on the canvas; adds a divider above
+  // the first item of each row (Left, Bottom Left) of the 3x3 grid
+  const renderPositionItem = (
+    li: ReactElement<HTMLLIElement>,
+    itemProps: ListItemProps
+  ) => {
+    // Kendo types `li` as HTMLLIElement props; it is a regular <li> element
+    const item = li as unknown as ReactElement<HTMLAttributes<HTMLLIElement>>;
+    const isRowStart = itemProps.index > 0 && itemProps.index % 3 === 0;
+
+    return cloneElement(item, {
+      style: {
+        ...item.props.style,
+        ...(isRowStart && {
+          borderTop: `1px solid var(${EThemeVariables.BorderColor})`,
+        }),
+      },
+      onMouseEnter: () => onPreviewPosition(itemProps.dataItem.value),
+      onMouseLeave: () => onPreviewPosition(null),
+    });
+  };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -179,7 +201,12 @@ export default function BackgroundSettings(props: IProps) {
               value={selectedPosition}
               itemRender={renderPositionItem}
               filterable={false}
-              onChange={(e) => updateMedia({ position: e.value.value })}
+              onClose={() => onPreviewPosition(null)}
+              onChange={(e) => {
+                onPreviewPosition(null);
+                updateMedia({ position: e.value.value });
+              }}
+              {...POSITION_DROPDOWN_EXTRA_PROPS}
             />
           </StyledSettingsRow>
         </>

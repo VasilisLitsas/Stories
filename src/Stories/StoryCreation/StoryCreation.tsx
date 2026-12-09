@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 
 import { DEVICES } from "../../ReusableMaterial/Constants/storyConstants";
 import { ETextVariant } from "../../ReusableMaterial/Enums/EStoryElementTypes";
+import { EBackgroundPosition } from "../../ReusableMaterial/Enums/EStoryMediaTypes";
 import {
   EStoryToolbarSections,
   STORY_TOOLBAR_SECTION_PARAM,
@@ -76,6 +77,26 @@ export default function StoryCreation() {
     () => story.elements.find((el) => el.id === selectedElementId) ?? null,
     [story.elements, selectedElementId]
   );
+  // Hover preview of the background position; only rendered, never saved
+  const [previewBackgroundPosition, setPreviewBackgroundPosition] =
+    useState<EBackgroundPosition | null>(null);
+  const canvasStories = useMemo(() => {
+    if (!previewBackgroundPosition) return stories;
+    return stories.map((s) => {
+      const { media } = s.settings.background;
+      if (s.id !== story.id || !media) return s;
+      return {
+        ...s,
+        settings: {
+          ...s.settings,
+          background: {
+            ...s.settings.background,
+            media: { ...media, position: previewBackgroundPosition },
+          },
+        },
+      };
+    });
+  }, [stories, story.id, previewBackgroundPosition]);
 
   const closeLeftToolbar = () =>
     setSearchParams((params) => {
@@ -237,7 +258,7 @@ export default function StoryCreation() {
       <StyledWorkspace $rightOffset={RIGHT_SIDE_MODAL_WIDTH}>
         <StoryGroupCanvas
           device={device}
-          stories={stories}
+          stories={canvasStories}
           activeStoryId={story.id}
           selectedElementId={selectedElementId}
           onActivateStory={activateStory}
@@ -270,6 +291,7 @@ export default function StoryCreation() {
             appendTo={rightSideModalContainer}
             settings={story.settings}
             onChange={updateStorySettings}
+            onPreviewBackgroundPosition={setPreviewBackgroundPosition}
           />
         ))}
     </StyledStoryCreation>
