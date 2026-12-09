@@ -119,13 +119,12 @@ export default function StoryGroupCanvas(props: IProps) {
     return () => observer.disconnect();
   }, [device.width, device.height]);
 
-  // Center the active story whenever stories are added / removed
-  // (a newly added story is always the active, last one)
+  // Center the active story whenever it changes or stories are added / removed
   useLayoutEffect(() => {
     centerActiveStory(hasScrolledRef.current ? "smooth" : "auto");
     hasScrolledRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stories.length]);
+  }, [activeStoryId, stories.length]);
 
   const storyWidth = device.width * scale;
   const storyHeight = device.height * scale;
@@ -137,13 +136,11 @@ export default function StoryGroupCanvas(props: IProps) {
       data-testid="story-group-canvas"
       onPointerDown={() => onSelectElement(null)}
     >
-      {/* Leaves enough room on the left so the last story can be centered */}
+      {/* Leaves enough room on the left so the first story can be centered */}
       <StyledLeadingSpacer
         style={{
           flexBasis: `max(${EDGE_SPACE}px, calc(50% - ${
-            storyWidth / 2 +
-            STORY_GAP +
-            (stories.length - 1) * (storyWidth + STORY_GAP)
+            storyWidth / 2 + STORY_GAP
           }px))`,
         }}
       />

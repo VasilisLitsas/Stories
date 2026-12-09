@@ -82,6 +82,20 @@ export default function StoryCreation() {
       return params;
     });
 
+  // Open the Text toolbar by default; runs only on mount so closing it sticks
+  useEffect(() => {
+    setSearchParams(
+      (params) => {
+        if (!params.has(STORY_TOOLBAR_SECTION_PARAM)) {
+          params.set(STORY_TOOLBAR_SECTION_PARAM, EStoryToolbarSections.TEXT);
+        }
+        return params;
+      },
+      { replace: true }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const updateActiveStory = useCallback(
     (updater: (prev: IStory) => IStory) =>
       setStoryGroup((prev) => ({

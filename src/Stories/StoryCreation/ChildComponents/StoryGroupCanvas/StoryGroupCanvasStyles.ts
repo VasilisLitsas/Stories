@@ -21,8 +21,7 @@ export const StyledStoryGroupScroller = styled.div`
   overflow-y: hidden;
 `;
 
-// Grows to fill the free space, so the stories stay anchored to the right
-// (last story centered) and only overflow to the left
+// Sized (with the trailing spacer) so any story can be scrolled to the center
 export const StyledLeadingSpacer = styled.div`
   flex-grow: 1;
   flex-shrink: 0;
