@@ -1,4 +1,4 @@
-import { faPlus } from "@fortawesome/pro-regular-svg-icons";
+import { faImage, faPlus, faVideo } from "@fortawesome/pro-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   Button,
@@ -13,8 +13,10 @@ import {
   IPosition,
   ISize,
   IStory,
+  IStoryBackgroundMedia,
 } from "../../../../ReusableMaterial/Interfaces/IStory";
 import DeviceCanvas from "../DeviceCanvas/DeviceCanvas";
+import UploadMediaModal from "../UploadMediaModal/UploadMediaModal";
 import {
   EDGE_SPACE,
   SCROLLBAR_ALLOWANCE,
@@ -22,7 +24,11 @@ import {
   STORY_ACTIONS_HEIGHT,
   STORY_GAP,
   StyledAddStoryCanvas,
+  StyledAddStoryOption,
+  StyledAddStoryOptions,
   StyledLeadingSpacer,
+  StyledOptionIcon,
+  StyledOptionIcons,
   StyledStoryActions,
   StyledStoryGroupScroller,
   StyledStorySlot,
@@ -38,7 +44,7 @@ interface IProps {
   onActivateStory(id: string): void;
   onSelectElement(id: string | null): void;
   onChangeElementLayout(id: string, position: IPosition, size: ISize): void;
-  onAddStory(): void;
+  onAddStory(backgroundMedia?: IStoryBackgroundMedia): void;
   onDuplicateStory(id: string): void;
   onDeleteStory(id: string): void;
 }
@@ -62,6 +68,7 @@ export default function StoryGroupCanvas(props: IProps) {
   const activeStoryIdRef = useRef(activeStoryId);
   const hasScrolledRef = useRef(false);
   const [scale, setScale] = useState(1);
+  const [showUploadMediaModal, setShowUploadMediaModal] = useState(false);
 
   activeStoryIdRef.current = activeStoryId;
 
@@ -200,19 +207,52 @@ export default function StoryGroupCanvas(props: IProps) {
       <StyledStorySlot>
         <div style={{ height: STORY_ACTIONS_HEIGHT }} />
         <StyledAddStoryCanvas
-          type="button"
-          title="Add story"
+          role="group"
           aria-label="Add story"
+          data-testid="add-story-canvas"
           style={{ width: storyWidth, height: storyHeight }}
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={onAddStory}
         >
           <FontAwesomeIcon
             icon={faPlus}
             style={{ fontSize: Math.max(24, storyWidth * 0.2) }}
           />
+          <StyledAddStoryOptions>
+            <StyledAddStoryOption
+              type="button"
+              onClick={() => setShowUploadMediaModal(true)}
+            >
+              <StyledOptionIcons aria-hidden>
+                <StyledOptionIcon>
+                  <FontAwesomeIcon icon={faImage} />
+                </StyledOptionIcon>
+                <StyledOptionIcon>
+                  <FontAwesomeIcon icon={faVideo} />
+                </StyledOptionIcon>
+              </StyledOptionIcons>
+              <span>Upload media</span>
+            </StyledAddStoryOption>
+            <StyledAddStoryOption type="button" onClick={() => onAddStory()}>
+              <StyledOptionIcons aria-hidden>
+                <StyledOptionIcon>
+                  <FontAwesomeIcon icon={faPlus} />
+                </StyledOptionIcon>
+              </StyledOptionIcons>
+              <span>Blank Story</span>
+            </StyledAddStoryOption>
+          </StyledAddStoryOptions>
         </StyledAddStoryCanvas>
       </StyledStorySlot>
+
+      {showUploadMediaModal && (
+        <UploadMediaModal
+          onClose={() => setShowUploadMediaModal(false)}
+          onUpload={(media) => {
+            setShowUploadMediaModal(false);
+            onAddStory(media);
+          }}
+        />
+      )}
 
       {/* Sized so that the last story sits in the middle of the workspace;
           on narrow workspaces the add story canvas overflows to the right */}

@@ -1,4 +1,4 @@
-import { EThemeVariables } from "@xm-package-katana-ui/katana-theme";
+import { Colors, EThemeVariables } from "@xm-package-katana-ui/katana-theme";
 import styled from "styled-components";
 
 export const STORY_GAP = 16;
@@ -54,26 +54,95 @@ export const StyledStoryActions = styled.div`
   }
 `;
 
-export const StyledAddStoryCanvas = styled.button`
+export const StyledAddStoryCanvas = styled.div`
+  position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  box-sizing: border-box;
   border: 2px dashed var(${EThemeVariables.BorderColor});
   border-radius: 12px;
   background-color: var(${EThemeVariables.ContentBg});
   color: var(${EThemeVariables.TextColor});
-  cursor: pointer;
   opacity: 0.8;
+  overflow: hidden;
   transition:
     opacity 150ms ease-out,
     border-color 150ms ease-out;
 
   &:hover,
-  &:focus-visible {
+  &:focus-within {
     opacity: 1;
+    border-color: var(${EThemeVariables.ActiveBorderColor});
+  }
+`;
+
+// Kept in the DOM (only faded out) so the options stay reachable with Tab
+export const StyledAddStoryOptions = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  background-color: #000;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+
+  ${StyledAddStoryCanvas}:hover &,
+  ${StyledAddStoryCanvas}:focus-within & {
+    opacity: 1;
+  }
+`;
+
+export const StyledAddStoryOption = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #2c2b45;
+  border-radius: 14px;
+  background-color: #0b0b16;
+  color: ${Colors.white};
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease-out;
+
+  &:hover,
+  &:focus-visible {
     border-color: var(${EThemeVariables.ActiveBorderColor});
     outline: none;
   }
+
+  & > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+`;
+
+export const StyledOptionIcons = styled.span`
+  display: flex;
+  flex: 0 0 auto;
+
+  /* Overlapping circles, like the image + video icons of "Upload media" */
+  & > span + span {
+    margin-left: -8px;
+  }
+`;
+
+export const StyledOptionIcon = styled.span`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #3d3b6b;
+  font-size: 13px;
 `;

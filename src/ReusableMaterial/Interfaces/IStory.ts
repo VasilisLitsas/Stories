@@ -4,6 +4,11 @@ import {
   ETextVariant,
 } from "../Enums/EStoryElementTypes";
 import { EDevicePlatforms, EDeviceTypes } from "../Enums/EDeviceTypes";
+import {
+  EBackgroundPosition,
+  EBackgroundSizing,
+  EStoryMediaType,
+} from "../Enums/EStoryMediaTypes";
 
 export interface IPosition {
   x: number;
@@ -48,15 +53,19 @@ export interface IDevice {
   height: number;
 }
 
-export interface IStoryBackgroundImage {
+export interface IStoryBackgroundMedia {
+  type: EStoryMediaType;
   name: string;
-  // Data URL for the demo; will become the uploaded asset URL once a backend exists
+  // Data URL (images) / object URL (videos) for the demo;
+  // will become the uploaded asset URL once a backend exists
   url: string;
+  sizing: EBackgroundSizing;
+  position: EBackgroundPosition;
 }
 
 export interface IStoryBackground {
   color: string;
-  image: IStoryBackgroundImage | null;
+  media: IStoryBackgroundMedia | null;
 }
 
 export interface IStorySettings {

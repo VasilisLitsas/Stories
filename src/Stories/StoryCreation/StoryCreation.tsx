@@ -19,6 +19,7 @@ import {
   IPosition,
   ISize,
   IStory,
+  IStoryBackgroundMedia,
   IStorySettings,
   TStoryElement,
 } from "../../ReusableMaterial/Interfaces/IStory";
@@ -110,8 +111,8 @@ export default function StoryCreation() {
     setSelectedElementId(null);
   };
 
-  const addStory = () => {
-    const newStory = createStory();
+  const addStory = (backgroundMedia?: IStoryBackgroundMedia) => {
+    const newStory = createStory(backgroundMedia);
     setStoryGroup((prev) => ({
       ...prev,
       stories: [...prev.stories, newStory],

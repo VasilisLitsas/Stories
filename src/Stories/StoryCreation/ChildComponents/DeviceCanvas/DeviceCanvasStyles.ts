@@ -1,5 +1,5 @@
 import { Colors, EThemeVariables } from "@xm-package-katana-ui/katana-theme";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 
 export const StyledDeviceFrame = styled.div<{ $active: boolean }>`
   position: relative;
@@ -32,10 +32,25 @@ export const StyledDeviceCanvas = styled.div`
   left: 0;
   transform-origin: top left;
   background-color: ${Colors.white};
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
   overflow: hidden;
+`;
+
+// object-fit / object-position come from the story's background media settings
+const backgroundMediaStyles = css`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+`;
+
+export const StyledBackgroundImage = styled.img`
+  ${backgroundMediaStyles}
+`;
+
+export const StyledBackgroundVideo = styled.video`
+  ${backgroundMediaStyles}
 `;
 
 // Areas covered by the Story Bar header / swipe-up UI, shown while an element leaves the safe zone

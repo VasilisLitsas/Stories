@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { EStoryElementType } from "../../../../ReusableMaterial/Enums/EStoryElementTypes";
+import { EStoryMediaType } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
 import {
   IDevice,
   IPosition,
@@ -18,6 +19,8 @@ import ResizableElement, {
 } from "../ResizableElement/ResizableElement";
 import TextElement from "../TextElement/TextElement";
 import {
+  StyledBackgroundImage,
+  StyledBackgroundVideo,
   StyledCenterGuide,
   StyledDeviceCanvas,
   StyledDeviceFrame,
@@ -65,6 +68,10 @@ export default function DeviceCanvas(props: IProps) {
       device
     );
   const safeZone = getSafeZone(device);
+  const { media } = background;
+  const mediaLayoutStyle = media
+    ? { objectFit: media.sizing, objectPosition: media.position }
+    : undefined;
 
   return (
     <StyledDeviceFrame
@@ -85,11 +92,29 @@ export default function DeviceCanvas(props: IProps) {
           transform: `scale(${scale})`,
           pointerEvents: active ? undefined : "none",
           backgroundColor: background.color,
-          backgroundImage: background.image
-            ? `url("${background.image.url}")`
-            : undefined,
         }}
       >
+        {media?.type === EStoryMediaType.IMAGE && (
+          <StyledBackgroundImage
+            src={media.url}
+            alt=""
+            draggable={false}
+            data-testid="background-image"
+            style={mediaLayoutStyle}
+          />
+        )}
+        {media?.type === EStoryMediaType.VIDEO && (
+          <StyledBackgroundVideo
+            key={media.url}
+            src={media.url}
+            data-testid="background-video"
+            style={mediaLayoutStyle}
+            autoPlay
+            muted
+            loop
+            playsInline
+          />
+        )}
         {elements.map((element) => (
           <ResizableElement
             key={element.id}

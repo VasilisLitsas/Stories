@@ -1,6 +1,10 @@
 import { EDevicePlatforms, EDeviceTypes } from "../Enums/EDeviceTypes";
 import { ETextAlign, ETextVariant } from "../Enums/EStoryElementTypes";
 import {
+  EBackgroundPosition,
+  EBackgroundSizing,
+} from "../Enums/EStoryMediaTypes";
+import {
   IDevice,
   ISize,
   IStorySettings,
@@ -128,8 +132,57 @@ export const FONT_WEIGHT_OPTIONS = [
 
 export const DEFAULT_BACKGROUND_COLOR = "#FFFFFF";
 
+// Applied every time new background media is uploaded
+export const DEFAULT_BACKGROUND_MEDIA_LAYOUT = {
+  sizing: EBackgroundSizing.FIT,
+  position: EBackgroundPosition.CENTER,
+};
+
+export const BACKGROUND_SIZING_LABELS: Record<EBackgroundSizing, string> = {
+  [EBackgroundSizing.FIT]: "Fit",
+  [EBackgroundSizing.FILL]: "Fill",
+};
+
+// Ordered row by row, like the 3x3 grid they represent
+export const BACKGROUND_POSITION_OPTIONS = [
+  { text: "Top Left", value: EBackgroundPosition.TOP_LEFT },
+  { text: "Top Center", value: EBackgroundPosition.TOP_CENTER },
+  { text: "Top Right", value: EBackgroundPosition.TOP_RIGHT },
+  { text: "Left", value: EBackgroundPosition.LEFT },
+  { text: "Center", value: EBackgroundPosition.CENTER },
+  { text: "Right", value: EBackgroundPosition.RIGHT },
+  { text: "Bottom Left", value: EBackgroundPosition.BOTTOM_LEFT },
+  { text: "Bottom Center", value: EBackgroundPosition.BOTTOM_CENTER },
+  { text: "Bottom Right", value: EBackgroundPosition.BOTTOM_RIGHT },
+];
+
+const MB = 1024 * 1024;
+
+// Upload rules for story background media (dimensions / ratio are only recommendations)
+export const STORY_MEDIA_RULES = {
+  image: {
+    mimeTypes: ["image/png", "image/jpeg", "image/webp", "image/gif"],
+    extensions: [".png", ".jpg", ".jpeg", ".webp", ".gif"],
+    maxGifSize: 8 * MB,
+  },
+  video: {
+    // .mov files are reported as video/quicktime
+    mimeTypes: ["video/mp4", "video/quicktime"],
+    extensions: [".mp4", ".mov"],
+    maxSize: 128 * MB,
+    maxDurationSeconds: 20 * 60,
+  },
+};
+
 export const ACCEPTED_BACKGROUND_IMAGE_TYPES =
-  "image/png,image/jpeg,image/gif,image/webp";
+  STORY_MEDIA_RULES.image.mimeTypes.join(",");
+
+export const ACCEPTED_STORY_MEDIA_TYPES = [
+  ...STORY_MEDIA_RULES.image.mimeTypes,
+  ...STORY_MEDIA_RULES.image.extensions,
+  ...STORY_MEDIA_RULES.video.mimeTypes,
+  ...STORY_MEDIA_RULES.video.extensions,
+].join(",");
 
 export const createDefaultStorySettings = (): IStorySettings => ({
   isActive: true,
@@ -140,6 +193,6 @@ export const createDefaultStorySettings = (): IStorySettings => ({
   endDate: null,
   background: {
     color: DEFAULT_BACKGROUND_COLOR,
-    image: null,
+    media: null,
   },
 });

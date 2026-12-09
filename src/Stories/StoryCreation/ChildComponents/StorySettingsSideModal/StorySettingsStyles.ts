@@ -45,21 +45,42 @@ export const StyledMediaButton = styled.button`
   }
 `;
 
-export const StyledThumbnail = styled.div<{ $imageUrl: string | null }>`
+export const StyledThumbnail = styled.div<{
+  $imageUrl: string | null;
+  $isVideo?: boolean;
+}>`
   flex: 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 24px;
   height: 24px;
+  font-size: 12px;
+  color: #fff;
   border-radius: 4px;
   border: 1px solid var(${EThemeVariables.BorderColor});
-  background: ${({ $imageUrl }) =>
-    $imageUrl
-      ? `center / cover no-repeat url("${$imageUrl}")`
-      : // Checkerboard to signal "no image"
-        `repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 50% / 12px 12px`};
+  background: ${({ $imageUrl, $isVideo }) => {
+    if ($imageUrl) return `center / cover no-repeat url("${$imageUrl}")`;
+    if ($isVideo) return "#000";
+    // Checkerboard to signal "no media"
+    return `repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 50% / 12px 12px`;
+  }};
 `;
 
 export const StyledHiddenFileInput = styled.input`
   display: none;
+`;
+
+// Two equal-width buttons, like a segmented toggle
+export const StyledSegmentedControl = styled.div`
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 4px;
+
+  & > button {
+    width: 100%;
+  }
 `;
 
 export const StyledColorValue = styled.span`

@@ -4,14 +4,21 @@ import {
   DEVICES,
 } from "../Constants/storyConstants";
 import { EDeviceTypes } from "../Enums/EDeviceTypes";
-import { IStory, IStoryGroup, TStoryElement } from "../Interfaces/IStory";
+import {
+  IStory,
+  IStoryBackgroundMedia,
+  IStoryGroup,
+  TStoryElement,
+} from "../Interfaces/IStory";
 import { constrainToDevice } from "./storyElements";
 
-export const createStory = (): IStory => ({
-  id: crypto.randomUUID(),
-  settings: createDefaultStorySettings(),
-  elements: [],
-});
+export const createStory = (
+  backgroundMedia: IStoryBackgroundMedia | null = null
+): IStory => {
+  const settings = createDefaultStorySettings();
+  settings.background.media = backgroundMedia;
+  return { id: crypto.randomUUID(), settings, elements: [] };
+};
 
 export const createStoryGroup = (
   device: EDeviceTypes = DEFAULT_DEVICE
