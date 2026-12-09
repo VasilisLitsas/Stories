@@ -7,7 +7,10 @@ import {
 } from "react";
 
 import { MIN_ELEMENT_SIZE } from "../../../../ReusableMaterial/Constants/storyConstants";
-import { clamp } from "../../../../ReusableMaterial/Functions/storyElements";
+import {
+  clamp,
+  snapToCenter,
+} from "../../../../ReusableMaterial/Functions/storyElements";
 import {
   IDevice,
   IPosition,
@@ -29,8 +32,17 @@ interface IProps {
   onSelect(): void;
   onChange(position: IPosition, size: ISize): void;
   onInteractionChange?(interacting: boolean): void;
+  onSnapChange?(snap: ICenterSnap): void;
   children: ReactNode;
 }
+
+// x: element centered horizontally, y: element centered vertically
+export interface ICenterSnap {
+  x: boolean;
+  y: boolean;
+}
+
+export const NO_SNAP: ICenterSnap = { x: false, y: false };
 
 interface IInteraction {
   handle: EResizeHandle | null; // null means the element is being moved
@@ -87,6 +99,7 @@ export default function ResizableElement(props: IProps) {
     onChange,
     onInteractionChange,
     onSelect,
+    onSnapChange,
     position,
     scale,
     selected,
@@ -96,12 +109,16 @@ export default function ResizableElement(props: IProps) {
   const [interaction, setInteraction] = useState<IInteraction | null>(null);
   const onChangeRef = useRef(onChange);
   const onInteractionChangeRef = useRef(onInteractionChange);
+  const onSnapChangeRef = useRef(onSnapChange);
+  const snappedRef = useRef<ICenterSnap>(NO_SNAP);
   const isInteracting = interaction !== null;
 
   useEffect(() => {
     onChangeRef.current = onChange;
     onInteractionChangeRef.current = onInteractionChange;
-  }, [onChange, onInteractionChange]);
+    onSnapChangeRef.current = onSnapChange;
+  }, [onChange, onInteractionChange, onSnapChange]);
+
 
   useEffect(() => {
     onInteractionChangeRef.current?.(isInteracting);
@@ -109,6 +126,14 @@ export default function ResizableElement(props: IProps) {
 
   useEffect(() => {
     if (!interaction) return;
+
+    const updateSnap = (next: ICenterSnap) => {
+      const prev = snappedRef.current;
+      snappedRef.current = next;
+      if (prev.x !== next.x || prev.y !== next.y) {
+        onSnapChangeRef.current?.(next);
+      }
+    };
 
     const handlePointerMove = (e: PointerEvent) => {
       const dx = (e.clientX - interaction.pointerStart.x) / scale;
@@ -120,28 +145,35 @@ export default function ResizableElement(props: IProps) {
         return;
       }
 
+      const { height, width } = interaction.startSize;
+      const snapX = snapToCenter(
+        Math.round(
+          clamp(interaction.startPosition.x + dx, 0, device.width - width)
+        ),
+        width,
+        device.width,
+        snappedRef.current.x
+      );
+      const snapY = snapToCenter(
+        Math.round(
+          clamp(interaction.startPosition.y + dy, 0, device.height - height)
+        ),
+        height,
+        device.height,
+        snappedRef.current.y
+      );
+      updateSnap({ x: snapX.snapped, y: snapY.snapped });
+
       onChangeRef.current(
-        {
-          x: Math.round(
-            clamp(
-              interaction.startPosition.x + dx,
-              0,
-              device.width - interaction.startSize.width
-            )
-          ),
-          y: Math.round(
-            clamp(
-              interaction.startPosition.y + dy,
-              0,
-              device.height - interaction.startSize.height
-            )
-          ),
-        },
+        { x: snapX.value, y: snapY.value },
         interaction.startSize
       );
     };
 
-    const handlePointerUp = () => setInteraction(null);
+    const handlePointerUp = () => {
+      updateSnap(NO_SNAP);
+      setInteraction(null);
+    };
 
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
@@ -161,6 +193,7 @@ export default function ResizableElement(props: IProps) {
     if (e.button !== 0) return;
     e.stopPropagation();
     onSelect();
+    snappedRef.current = NO_SNAP;
     setInteraction({
       handle,
       pointerStart: { x: e.clientX, y: e.clientY },

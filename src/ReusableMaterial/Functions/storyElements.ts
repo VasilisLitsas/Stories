@@ -1,4 +1,5 @@
 import {
+  CENTER_SNAP,
   MIN_ELEMENT_SIZE,
   SAFE_ZONE_INSETS,
   NEW_ELEMENT_CASCADE_OFFSET,
@@ -66,6 +67,23 @@ export const constrainToDevice = (
       y: clamp(position.y, 0, device.height - height),
     },
   };
+};
+
+// Snaps an element's center to the canvas center along one axis.
+// Uses a larger release distance while snapped so the element doesn't
+// immediately leave the center when the user keeps dragging.
+export const snapToCenter = (
+  start: number,
+  elementSize: number,
+  canvasSize: number,
+  wasSnapped: boolean
+): { value: number; snapped: boolean } => {
+  const centered = Math.round((canvasSize - elementSize) / 2);
+  const limit = wasSnapped ? CENTER_SNAP.release : CENTER_SNAP.threshold;
+
+  return Math.abs(start - centered) <= limit
+    ? { value: centered, snapped: true }
+    : { value: start, snapped: false };
 };
 
 // Pixel bounds of the area that isn't covered by the Story Bar UI

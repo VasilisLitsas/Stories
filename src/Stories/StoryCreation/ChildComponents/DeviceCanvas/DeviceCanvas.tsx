@@ -12,9 +12,13 @@ import {
   getSafeZone,
   isOutsideSafeZone,
 } from "../../../../ReusableMaterial/Functions/storyElements";
-import ResizableElement from "../ResizableElement/ResizableElement";
+import ResizableElement, {
+  ICenterSnap,
+  NO_SNAP,
+} from "../ResizableElement/ResizableElement";
 import TextElement from "../TextElement/TextElement";
 import {
+  StyledCenterGuide,
   StyledDeviceCanvas,
   StyledDeviceFrame,
   StyledUnsafeArea,
@@ -48,6 +52,7 @@ export default function DeviceCanvas(props: IProps) {
   const [interactingElementId, setInteractingElementId] = useState<
     string | null
   >(null);
+  const [centerSnap, setCenterSnap] = useState<ICenterSnap>(NO_SNAP);
 
   const interactingElement = elements.find(
     (el) => el.id === interactingElementId
@@ -107,12 +112,27 @@ export default function DeviceCanvas(props: IProps) {
                 interacting ? element.id : prev === element.id ? null : prev
               )
             }
+            onSnapChange={setCenterSnap}
           >
             {element.type === EStoryElementType.TEXT && (
               <TextElement element={element} />
             )}
           </ResizableElement>
         ))}
+        {centerSnap.x && (
+          <StyledCenterGuide
+            data-testid="center-guide-vertical"
+            $orientation="vertical"
+            $scale={scale}
+          />
+        )}
+        {centerSnap.y && (
+          <StyledCenterGuide
+            data-testid="center-guide-horizontal"
+            $orientation="horizontal"
+            $scale={scale}
+          />
+        )}
         {showSafeZone && (
           <>
             <StyledUnsafeArea

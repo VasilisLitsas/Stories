@@ -67,6 +67,13 @@ export const MIN_ELEMENT_SIZE: ISize = { width: 40, height: 24 };
 
 export const NEW_ELEMENT_CASCADE_OFFSET = 16;
 
+// Canvas px. An element snaps once its center is within `threshold` of the
+// canvas center and stays locked until dragged more than `release` away.
+export const CENTER_SNAP = {
+  threshold: 6,
+  release: 16,
+};
+
 interface ITextPreset {
   label: string;
   text: string;

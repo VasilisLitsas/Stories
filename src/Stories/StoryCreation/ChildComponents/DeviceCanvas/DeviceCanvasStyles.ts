@@ -46,3 +46,22 @@ export const StyledUnsafeArea = styled.div`
   background-color: rgba(128, 128, 128, 0.55);
   pointer-events: none;
 `;
+
+// Center guide shown while a dragged element is snapped to the canvas center
+export const StyledCenterGuide = styled.div<{
+  $orientation: "horizontal" | "vertical";
+  $scale: number;
+}>`
+  position: absolute;
+  background-color: #1e90ff;
+  pointer-events: none;
+  z-index: 1;
+  ${({ $orientation, $scale }) =>
+    $orientation === "vertical"
+      ? `top: 0; bottom: 0; left: 50%; width: ${
+          1 / $scale
+        }px; transform: translateX(-50%);`
+      : `left: 0; right: 0; top: 50%; height: ${
+          1 / $scale
+        }px; transform: translateY(-50%);`}
+`;
