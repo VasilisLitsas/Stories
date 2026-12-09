@@ -198,3 +198,31 @@ export const StyledDeviceMenuOption = styled.button<{ $selected: boolean }>`
     outline: none;
   }
 `;
+
+// Shows the icon of the theme it switches to (moon in light mode, sun in dark mode)
+export const StyledThemeToggle = styled.button`
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 16px;
+  padding: 0;
+  border: 1px solid ${Colors.gray70};
+  border-radius: 50%;
+  background-color: transparent;
+  font-size: 14px;
+  color: ${Colors.white};
+  cursor: pointer;
+  transition: background-color 0.2s ease-out;
+
+  &:hover {
+    background-color: ${Colors.gray85};
+  }
+
+  &:focus-visible {
+    outline: 2px dotted ${Colors.gray60};
+    outline-offset: 2px;
+  }
+`;

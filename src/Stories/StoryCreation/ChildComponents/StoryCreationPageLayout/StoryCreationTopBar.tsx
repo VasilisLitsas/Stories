@@ -1,7 +1,9 @@
-import { faEye } from "@fortawesome/pro-regular-svg-icons";
+import { faEye, faMoon, faSun } from "@fortawesome/pro-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, EButtonAppearance } from "@xm-package-katana-ui/buttons";
 import { EIcons } from "@xm-package-katana-ui/icons";
+import { ThemeContext } from "@xm-package-katana-ui/katana-theme";
+import { useContext } from "react";
 
 import packageJson from "../../../../../package.json";
 import logo from "../../../../Assets/images/xmGlobalLogoFull.svg";
@@ -10,6 +12,7 @@ import { IDevice } from "../../../../ReusableMaterial/Interfaces/IStory";
 import DeviceDropdown from "./DeviceDropdown";
 import {
   StyledBrand,
+  StyledThemeToggle,
   StyledTopBar,
   StyledTopBarButton,
   StyledTopBarSection,
@@ -30,6 +33,9 @@ export default function StoryCreationTopBar({
   onExit,
   onSave,
 }: IStoryCreationTopBarProps) {
+  const { isDark, toggleTheme } = useContext(ThemeContext);
+  const isDarkTheme = isDark();
+
   return (
     <StyledTopBar>
       <StyledTopBarSection $justify="flex-start">
@@ -39,6 +45,16 @@ export default function StoryCreationTopBar({
             Story Studio v{packageJson.version}
           </StyledSpan>
         </StyledBrand>
+        <StyledThemeToggle
+          type="button"
+          aria-label={
+            isDarkTheme ? "Switch to light mode" : "Switch to dark mode"
+          }
+          title={isDarkTheme ? "Switch to light mode" : "Switch to dark mode"}
+          onClick={toggleTheme}
+        >
+          <FontAwesomeIcon icon={isDarkTheme ? faSun : faMoon} />
+        </StyledThemeToggle>
       </StyledTopBarSection>
 
       <StyledTopBarSection $justify="center">
