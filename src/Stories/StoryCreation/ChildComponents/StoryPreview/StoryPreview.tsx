@@ -45,6 +45,8 @@ import {
 
 interface IProps {
   storyGroup: IStoryGroup;
+  // The story the preview starts from
+  initialStoryId?: string;
   onClose(): void;
 }
 
@@ -72,11 +74,16 @@ const useViewportHeight = () => {
 };
 
 export default function StoryPreview(props: IProps) {
-  const { onClose, storyGroup } = props;
+  const { initialStoryId, onClose, storyGroup } = props;
   const { stories } = storyGroup;
   const device = DEVICES[storyGroup.device];
 
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      stories.findIndex(({ id }) => id === initialStoryId)
+    )
+  );
   const [paused, setPaused] = useState(false);
   const [finished, setFinished] = useState(false);
   const [muted, setMuted] = useState(false);

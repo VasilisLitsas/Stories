@@ -22,10 +22,16 @@ export default function StoryCreationPageLayout() {
     createStoryGroup(),
   );
   const [showExitConfirmation, setShowExitConfirmation] = useState(false);
+  // The last story is the one being edited by default
+  const [activeStoryId, setActiveStoryId] = useState(
+    () => storyGroup.stories[storyGroup.stories.length - 1].id
+  );
   const [showPreview, setShowPreview] = useState(false);
   const outletContext: IStoryCreationContext = {
     storyGroup,
     setStoryGroup,
+    activeStoryId,
+    setActiveStoryId,
     isPreviewOpen: showPreview,
   };
 
@@ -51,6 +57,7 @@ export default function StoryCreationPageLayout() {
       {showPreview && (
         <StoryPreview
           storyGroup={storyGroup}
+          initialStoryId={activeStoryId}
           onClose={() => setShowPreview(false)}
         />
       )}

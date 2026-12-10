@@ -65,13 +65,14 @@ const ARROW_KEY_DELTAS: Record<string, IPosition> = {
 
 export default function StoryCreation() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isPreviewOpen, setStoryGroup, storyGroup } =
-    useStoryCreationContext();
+  const {
+    activeStoryId,
+    isPreviewOpen,
+    setActiveStoryId,
+    setStoryGroup,
+    storyGroup,
+  } = useStoryCreationContext();
   const { stories } = storyGroup;
-  // The last story is the one being edited by default
-  const [activeStoryId, setActiveStoryId] = useState(
-    () => stories[stories.length - 1].id
-  );
   const [selectedElementId, setSelectedElementId] = useState<string | null>(
     null
   );
