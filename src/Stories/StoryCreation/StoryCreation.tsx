@@ -224,6 +224,16 @@ export default function StoryCreation() {
     }
   };
 
+  const moveStory = (id: string, toIndex: number) =>
+    setStoryGroup((prev) => {
+      const fromIndex = prev.stories.findIndex((s) => s.id === id);
+      if (fromIndex === -1 || fromIndex === toIndex) return prev;
+      const next = [...prev.stories];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return { ...prev, stories: next };
+    });
+
   const updateStorySettings = (changes: Partial<IStorySettings>) =>
     updateActiveStory((prev) => ({
       ...prev,
@@ -355,6 +365,7 @@ export default function StoryCreation() {
           onAddStory={addStory}
           onDuplicateStory={duplicateGroupStory}
           onDeleteStory={deleteStory}
+          onMoveStory={moveStory}
         />
       </StyledWorkspace>
 

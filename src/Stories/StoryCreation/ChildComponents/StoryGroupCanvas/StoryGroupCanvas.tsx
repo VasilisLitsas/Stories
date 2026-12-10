@@ -18,6 +18,7 @@ import {
 } from "../../../../ReusableMaterial/Interfaces/IStory";
 import DeviceCanvas, { ICanvasPlayback } from "../DeviceCanvas/DeviceCanvas";
 import UploadMediaModal from "../UploadMediaModal/UploadMediaModal";
+import StoryOrderDropdown from "./StoryOrderDropdown";
 import {
   EDGE_SPACE,
   SCROLLBAR_ALLOWANCE,
@@ -49,6 +50,7 @@ interface IProps {
   onAddStory(backgroundMedia?: IStoryBackgroundMedia): void;
   onDuplicateStory(id: string): void;
   onDeleteStory(id: string): void;
+  onMoveStory(id: string, toIndex: number): void;
 }
 
 export default function StoryGroupCanvas(props: IProps) {
@@ -61,6 +63,7 @@ export default function StoryGroupCanvas(props: IProps) {
     onChangeElementLayout,
     onDeleteStory,
     onDuplicateStory,
+    onMoveStory,
     onSelectElement,
     selectedElementId,
     stories,
@@ -132,12 +135,13 @@ export default function StoryGroupCanvas(props: IProps) {
     return () => observer.disconnect();
   }, [device.width, device.height]);
 
-  // Center the active story whenever it changes or stories are added / removed
+  // Center the active story whenever it changes, moves, or stories are added / removed
+  const activeStoryIndex = stories.findIndex(({ id }) => id === activeStoryId);
   useLayoutEffect(() => {
     centerActiveStory(hasScrolledRef.current ? "smooth" : "auto");
     hasScrolledRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStoryId, stories.length]);
+  }, [activeStoryId, activeStoryIndex, stories.length]);
 
   const storyWidth = device.width * scale;
   const storyHeight = device.height * scale;
@@ -174,13 +178,22 @@ export default function StoryGroupCanvas(props: IProps) {
               style={{ visibility: active ? "visible" : "hidden" }}
               onPointerDown={(e) => e.stopPropagation()}
             >
-              <Button
-                icon={EIcons.CLONE}
-                title="Duplicate story"
-                appearance={EButtonAppearance.dark}
-                size={EButtonSizes.SMALL}
-                onClick={() => onDuplicateStory(story.id)}
-              />
+              <div>
+                {active && stories.length > 1 && (
+                  <StoryOrderDropdown
+                    index={index}
+                    storyCount={stories.length}
+                    onMove={(toIndex) => onMoveStory(story.id, toIndex)}
+                  />
+                )}
+                <Button
+                  icon={EIcons.CLONE}
+                  title="Duplicate story"
+                  appearance={EButtonAppearance.dark}
+                  size={EButtonSizes.SMALL}
+                  onClick={() => onDuplicateStory(story.id)}
+                />
+              </div>
               <Button
                 icon={EIcons.TRASH_CAN}
                 title={
