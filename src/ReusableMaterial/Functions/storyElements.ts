@@ -3,6 +3,7 @@ import {
   MIN_ELEMENT_SIZE,
   SAFE_ZONE_INSETS,
   NEW_ELEMENT_CASCADE_OFFSET,
+  NEW_IMAGE_ELEMENT_MAX_SIZE,
   TEXT_PRESETS,
 } from "../Constants/storyConstants";
 import { EStoryElementType, ETextVariant } from "../Enums/EStoryElementTypes";
@@ -10,6 +11,8 @@ import {
   IDevice,
   IPosition,
   ISize,
+  IStoryImageElement,
+  IStoryImageFile,
   IStoryTextElement,
   TStoryElement,
 } from "../Interfaces/IStory";
@@ -17,48 +20,103 @@ import {
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), Math.max(min, max));
 
+// Centers a new element, cascading it so it doesn't stack exactly on top of another
+const getNewElementPosition = (
+  size: ISize,
+  device: IDevice,
+  existingElements: TStoryElement[]
+): IPosition => {
+  const position: IPosition = {
+    x: Math.round((device.width - size.width) / 2),
+    y: Math.round((device.height - size.height) / 2),
+  };
+
+  while (
+    existingElements.some(
+      (el) => el.position.x === position.x && el.position.y === position.y
+    ) &&
+    position.y + size.height + NEW_ELEMENT_CASCADE_OFFSET <= device.height
+  ) {
+    position.x += NEW_ELEMENT_CASCADE_OFFSET;
+    position.y += NEW_ELEMENT_CASCADE_OFFSET;
+  }
+
+  return position;
+};
+
 export const createTextElement = (
   variant: ETextVariant,
   device: IDevice,
   existingElements: TStoryElement[]
 ): IStoryTextElement => {
   const preset = TEXT_PRESETS[variant];
-  const position: IPosition = {
-    x: Math.round((device.width - preset.size.width) / 2),
-    y: Math.round((device.height - preset.size.height) / 2),
-  };
-
-  // Cascade new elements so they don't stack exactly on top of each other
-  while (
-    existingElements.some(
-      (el) => el.position.x === position.x && el.position.y === position.y
-    ) &&
-    position.y + preset.size.height + NEW_ELEMENT_CASCADE_OFFSET <=
-      device.height
-  ) {
-    position.x += NEW_ELEMENT_CASCADE_OFFSET;
-    position.y += NEW_ELEMENT_CASCADE_OFFSET;
-  }
 
   return {
     id: crypto.randomUUID(),
     type: EStoryElementType.TEXT,
     variant,
     text: preset.text,
-    position,
+    position: getNewElementPosition(preset.size, device, existingElements),
     size: { ...preset.size },
+    rotation: 0,
     style: { ...preset.style },
   };
 };
 
-// Keeps an element inside the device bounds
+// Largest size with the given aspect ratio that fits inside `bounds`
+export const fitAspectRatio = (aspectRatio: number, bounds: ISize): ISize => {
+  const width = Math.min(bounds.width, bounds.height * aspectRatio);
+  return {
+    width: Math.max(1, Math.round(width)),
+    height: Math.max(1, Math.round(width / aspectRatio)),
+  };
+};
+
+export const createImageElement = (
+  image: IStoryImageFile,
+  device: IDevice,
+  existingElements: TStoryElement[]
+): IStoryImageElement => {
+  const size = fitAspectRatio(image.aspectRatio, {
+    width: Math.min(NEW_IMAGE_ELEMENT_MAX_SIZE.width, device.width),
+    height: Math.min(NEW_IMAGE_ELEMENT_MAX_SIZE.height, device.height),
+  });
+
+  return {
+    id: crypto.randomUUID(),
+    type: EStoryElementType.IMAGE,
+    name: image.name,
+    url: image.url,
+    aspectRatio: image.aspectRatio,
+    position: getNewElementPosition(size, device, existingElements),
+    size,
+    rotation: 0,
+    style: { radius: 0 },
+  };
+};
+
+// Elements whose size must keep a fixed width / height ratio
+export const getElementAspectRatio = (
+  element: TStoryElement
+): number | undefined =>
+  element.type === EStoryElementType.IMAGE ? element.aspectRatio : undefined;
+
+// Keeps an element inside the device bounds.
+// With an aspect ratio, oversized elements are scaled down uniformly.
 export const constrainToDevice = (
   position: IPosition,
   size: ISize,
-  device: IDevice
+  device: IDevice,
+  aspectRatio?: number
 ): { position: IPosition; size: ISize } => {
-  const width = clamp(size.width, MIN_ELEMENT_SIZE.width, device.width);
-  const height = clamp(size.height, MIN_ELEMENT_SIZE.height, device.height);
+  let { height, width } = size;
+  if (aspectRatio) {
+    const scale = Math.min(1, device.width / width, device.height / height);
+    width = Math.round(width * scale);
+    height = Math.round(height * scale);
+  }
+  width = clamp(width, MIN_ELEMENT_SIZE.width, device.width);
+  height = clamp(height, MIN_ELEMENT_SIZE.height, device.height);
 
   return {
     size: { width, height },
@@ -68,6 +126,10 @@ export const constrainToDevice = (
     },
   };
 };
+
+// Maps any angle to [0, 360)
+export const normalizeRotation = (degrees: number) =>
+  ((Math.round(degrees) % 360) + 360) % 360;
 
 // Snaps an element's center to the canvas center along one axis.
 // Uses a larger release distance while snapped so the element doesn't

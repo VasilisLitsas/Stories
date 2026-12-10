@@ -1,6 +1,8 @@
 import { NumericInput } from "@xm-package-katana-ui/inputs";
+import { ReactNode } from "react";
 
 import { MIN_ELEMENT_SIZE } from "../../../../ReusableMaterial/Constants/storyConstants";
+import { normalizeRotation } from "../../../../ReusableMaterial/Functions/storyElements";
 import {
   IDevice,
   IPosition,
@@ -13,14 +15,34 @@ import {
 } from "./ElementSettingsStyles";
 
 interface IProps {
+  title?: string;
   position: IPosition;
   size: ISize;
+  rotation: number;
+  // When set, changing the width also changes the height (and vice versa)
+  aspectRatio?: number;
   device: IDevice;
   onChange(position: IPosition, size: ISize): void;
+  onRotationChange(rotation: number): void;
+  // Extra settings rendered at the end of the section
+  children?: ReactNode;
 }
 
 export default function PositionSizeSettings(props: IProps) {
-  const { device, onChange, position, size } = props;
+  const {
+    aspectRatio,
+    children,
+    device,
+    onChange,
+    onRotationChange,
+    position,
+    rotation,
+    size,
+    title = "Position & Size",
+  } = props;
+
+  const maxWidth = device.width - position.x;
+  const maxHeight = device.height - position.y;
 
   const fields: {
     label: string;
@@ -47,21 +69,40 @@ export default function PositionSizeSettings(props: IProps) {
       label: "Width",
       value: size.width,
       min: MIN_ELEMENT_SIZE.width,
-      max: device.width - position.x,
-      apply: (width) => onChange(position, { ...size, width }),
+      max: aspectRatio
+        ? Math.floor(Math.min(maxWidth, maxHeight * aspectRatio))
+        : maxWidth,
+      apply: (width) =>
+        onChange(position, {
+          width,
+          height: aspectRatio ? Math.round(width / aspectRatio) : size.height,
+        }),
     },
     {
       label: "Height",
       value: size.height,
       min: MIN_ELEMENT_SIZE.height,
-      max: device.height - position.y,
-      apply: (height) => onChange(position, { ...size, height }),
+      max: aspectRatio
+        ? Math.floor(Math.min(maxHeight, maxWidth / aspectRatio))
+        : maxHeight,
+      apply: (height) =>
+        onChange(position, {
+          width: aspectRatio ? Math.round(height * aspectRatio) : size.width,
+          height,
+        }),
+    },
+    {
+      label: "Rotation",
+      value: rotation,
+      min: 0,
+      max: 359,
+      apply: (value) => onRotationChange(normalizeRotation(value)),
     },
   ];
 
   return (
     <StyledSettingsSection>
-      <StyledSettingsSectionTitle>Position & Size</StyledSettingsSectionTitle>
+      <StyledSettingsSectionTitle>{title}</StyledSettingsSectionTitle>
       <StyledSettingsGrid>
         {fields.map(({ apply, label, max, min, value }) => (
           <NumericInput
@@ -77,6 +118,7 @@ export default function PositionSizeSettings(props: IProps) {
           />
         ))}
       </StyledSettingsGrid>
+      {children}
     </StyledSettingsSection>
   );
 }

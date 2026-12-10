@@ -35,3 +35,49 @@ export const StyledButtonGroup = styled.div`
   display: flex;
   gap: 8px;
 `;
+
+export const StyledImagePicker = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(${EThemeVariables.BorderColor});
+  border-radius: 6px;
+  background: transparent;
+  color: var(${EThemeVariables.FormTextColor});
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(${EThemeVariables.HoverStateBg});
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(${EThemeVariables.FocusedBorderColor});
+  }
+`;
+
+export const StyledImageThumbnail = styled.img`
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  object-fit: cover;
+`;
+
+export const StyledImageName = styled.span`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+export const StyledRadiusRow = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+`;

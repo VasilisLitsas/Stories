@@ -1,5 +1,6 @@
 export enum EStoryElementType {
   TEXT = "text",
+  IMAGE = "image",
 }
 
 export enum ETextVariant {

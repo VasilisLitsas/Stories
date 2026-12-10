@@ -3,7 +3,7 @@ import {
   STORY_MEDIA_RULES,
 } from "../Constants/storyConstants";
 import { EStoryMediaType } from "../Enums/EStoryMediaTypes";
-import { IStoryBackgroundMedia } from "../Interfaces/IStory";
+import { IStoryBackgroundMedia, IStoryImageFile } from "../Interfaces/IStory";
 import { readFileAsDataUrl } from "./storyElements";
 
 const matchesRule = (
@@ -32,7 +32,46 @@ const readVideoDuration = (url: string): Promise<number> =>
     video.src = url;
   });
 
+const readImageAspectRatio = (url: string): Promise<number> =>
+  new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () =>
+      image.naturalWidth && image.naturalHeight
+        ? resolve(image.naturalWidth / image.naturalHeight)
+        : reject(new Error("Image has no size"));
+    image.onerror = () => reject(new Error("Image can't be decoded"));
+    image.src = url;
+  });
+
 const formatMb = (bytes: number) => `${Math.round(bytes / (1024 * 1024))}MB`;
+
+const isGifFile = (file: File) =>
+  file.type === "image/gif" || file.name.toLowerCase().endsWith(".gif");
+
+// Resolves to an image for an image element, or rejects with a user facing message
+export const createStoryImageFile = async (
+  file: File
+): Promise<IStoryImageFile> => {
+  if (getStoryMediaType(file) !== EStoryMediaType.IMAGE) {
+    throw new Error("Unsupported file type. Use PNG, JPEG, WEBP or GIF.");
+  }
+
+  const { maxElementGifSize } = STORY_MEDIA_RULES.image;
+  if (isGifFile(file) && file.size > maxElementGifSize) {
+    throw new Error(
+      `GIF images can't be larger than ${formatMb(maxElementGifSize)}.`
+    );
+  }
+
+  const url = await readFileAsDataUrl(file);
+  let aspectRatio: number;
+  try {
+    aspectRatio = await readImageAspectRatio(url);
+  } catch {
+    throw new Error("This image can't be read. Try another file.");
+  }
+  return { type: EStoryMediaType.IMAGE, name: file.name, url, aspectRatio };
+};
 
 // Resolves to the background media, or rejects with a user facing message
 export const createStoryBackgroundMedia = async (
@@ -42,9 +81,7 @@ export const createStoryBackgroundMedia = async (
 
   if (type === EStoryMediaType.IMAGE) {
     const { maxGifSize } = STORY_MEDIA_RULES.image;
-    const isGif =
-      file.type === "image/gif" || file.name.toLowerCase().endsWith(".gif");
-    if (isGif && file.size > maxGifSize) {
+    if (isGifFile(file) && file.size > maxGifSize) {
       throw new Error(
         `GIF images can't be larger than ${formatMb(maxGifSize)}.`
       );

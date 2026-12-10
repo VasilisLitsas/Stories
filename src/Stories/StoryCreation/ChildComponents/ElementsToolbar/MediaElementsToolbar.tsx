@@ -4,29 +4,49 @@ import {
   EButtonFillType,
 } from "@xm-package-katana-ui/buttons";
 import { EIcons } from "@xm-package-katana-ui/icons";
+import { useState } from "react";
 
-import { StyledToolbarHint, StyledToolbarList } from "./ElementsToolbarStyles";
+import { IStoryImageFile } from "../../../../ReusableMaterial/Interfaces/IStory";
+import UploadMediaModal from "../UploadMediaModal/UploadMediaModal";
+import { StyledToolbarList } from "./ElementsToolbarStyles";
 
-export default function MediaElementsToolbar() {
+interface IProps {
+  onAddImage(image: IStoryImageFile): void;
+}
+
+export default function MediaElementsToolbar(props: IProps) {
+  const { onAddImage } = props;
+  const [showUploadModal, setShowUploadModal] = useState(false);
+
   return (
     <StyledToolbarList>
       <Button
-        text="Upload Media"
+        text="Upload Image"
         icon={EIcons.UPLOAD}
         appearance={EButtonAppearance.light}
         fillType={EButtonFillType.outlined}
         fullWidth
-        disabled
+        onClick={() => setShowUploadModal(true)}
       />
-      <Button
+      {/* <Button
         text="Select from collection"
         icon={EIcons.IMAGE}
         appearance={EButtonAppearance.light}
         fillType={EButtonFillType.outlined}
         fullWidth
         disabled
-      />
-      <StyledToolbarHint>Media elements are coming soon.</StyledToolbarHint>
+      /> */}
+
+      {showUploadModal && (
+        <UploadMediaModal
+          imagesOnly
+          onClose={() => setShowUploadModal(false)}
+          onUpload={(image) => {
+            setShowUploadModal(false);
+            onAddImage(image);
+          }}
+        />
+      )}
     </StyledToolbarList>
   );
 }

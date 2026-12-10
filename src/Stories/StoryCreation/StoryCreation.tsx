@@ -10,7 +10,9 @@ import {
 } from "../../ReusableMaterial/Enums/EStoryToolbarSections";
 import {
   constrainToDevice,
+  createImageElement,
   createTextElement,
+  getElementAspectRatio,
 } from "../../ReusableMaterial/Functions/storyElements";
 import {
   createStory,
@@ -21,6 +23,7 @@ import {
   ISize,
   IStory,
   IStoryBackgroundMedia,
+  IStoryImageFile,
   IStorySettings,
   TStoryElement,
 } from "../../ReusableMaterial/Interfaces/IStory";
@@ -187,10 +190,26 @@ export default function StoryCreation() {
     [updateActiveStory]
   );
 
+  // Reads the element from the latest state so a queued aspect ratio change is respected
   const updateElementLayout = useCallback(
     (id: string, position: IPosition, size: ISize) =>
-      updateElement(id, constrainToDevice(position, size, device)),
-    [updateElement, device]
+      updateActiveStory((prev) => ({
+        ...prev,
+        elements: prev.elements.map((el) =>
+          el.id === id
+            ? ({
+                ...el,
+                ...constrainToDevice(
+                  position,
+                  size,
+                  device,
+                  getElementAspectRatio(el)
+                ),
+              } as TStoryElement)
+            : el
+        ),
+      })),
+    [updateActiveStory, device]
   );
 
   const deleteElement = useCallback(
@@ -204,14 +223,19 @@ export default function StoryCreation() {
     [updateActiveStory]
   );
 
-  const addTextElement = (variant: ETextVariant) => {
-    const element = createTextElement(variant, device, story.elements);
+  const addElement = (element: TStoryElement) => {
     updateActiveStory((prev) => ({
       ...prev,
       elements: [...prev.elements, element],
     }));
     setSelectedElementId(element.id);
   };
+
+  const addTextElement = (variant: ETextVariant) =>
+    addElement(createTextElement(variant, device, story.elements));
+
+  const addImageElement = (image: IStoryImageFile) =>
+    addElement(createImageElement(image, device, story.elements));
 
   useEffect(() => {
     if (!selectedElement) return;
@@ -251,7 +275,11 @@ export default function StoryCreation() {
           title={TOOLBAR_SECTION_TITLES[activeSection]}
           onClose={closeLeftToolbar}
         >
-          <ElementsToolbar section={activeSection} onAddText={addTextElement} />
+          <ElementsToolbar
+            section={activeSection}
+            onAddText={addTextElement}
+            onAddImage={addImageElement}
+          />
         </LeftSideModal>
       )}
 

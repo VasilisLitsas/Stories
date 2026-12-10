@@ -10,7 +10,7 @@ import {
   IStoryGroup,
   TStoryElement,
 } from "../Interfaces/IStory";
-import { constrainToDevice } from "./storyElements";
+import { constrainToDevice, getElementAspectRatio } from "./storyElements";
 
 export const createStory = (
   backgroundMedia: IStoryBackgroundMedia | null = null
@@ -52,7 +52,12 @@ export const changeStoryGroupDevice = (
         (el) =>
           ({
             ...el,
-            ...constrainToDevice(el.position, el.size, device),
+            ...constrainToDevice(
+              el.position,
+              el.size,
+              device,
+              getElementAspectRatio(el)
+            ),
           }) as TStoryElement
       ),
     })),

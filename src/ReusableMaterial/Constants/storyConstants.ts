@@ -71,6 +71,9 @@ export const MIN_ELEMENT_SIZE: ISize = { width: 40, height: 24 };
 
 export const NEW_ELEMENT_CASCADE_OFFSET = 16;
 
+// New image elements are fitted inside this box, keeping their aspect ratio
+export const NEW_IMAGE_ELEMENT_MAX_SIZE: ISize = { width: 240, height: 320 };
+
 // Canvas px. An element snaps once its center is within `threshold` of the
 // canvas center and stays locked until dragged more than `release` away.
 export const CENTER_SNAP = {
@@ -164,6 +167,8 @@ export const STORY_MEDIA_RULES = {
     mimeTypes: ["image/png", "image/jpeg", "image/webp", "image/gif"],
     extensions: [".png", ".jpg", ".jpeg", ".webp", ".gif"],
     maxGifSize: 8 * MB,
+    // Image elements are smaller than backgrounds, so GIFs are capped lower
+    maxElementGifSize: 3 * MB,
   },
   video: {
     // .mov files are reported as video/quicktime
@@ -176,6 +181,11 @@ export const STORY_MEDIA_RULES = {
 
 export const ACCEPTED_BACKGROUND_IMAGE_TYPES =
   STORY_MEDIA_RULES.image.mimeTypes.join(",");
+
+export const ACCEPTED_STORY_IMAGE_TYPES = [
+  ...STORY_MEDIA_RULES.image.mimeTypes,
+  ...STORY_MEDIA_RULES.image.extensions,
+].join(",");
 
 export const ACCEPTED_STORY_MEDIA_TYPES = [
   ...STORY_MEDIA_RULES.image.mimeTypes,

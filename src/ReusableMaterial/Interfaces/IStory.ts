@@ -25,6 +25,8 @@ export interface IStoryElementBase {
   type: EStoryElementType;
   position: IPosition;
   size: ISize;
+  // Degrees clockwise, around the element's center
+  rotation: number;
 }
 
 export interface ITextStyle {
@@ -41,8 +43,22 @@ export interface IStoryTextElement extends IStoryElementBase {
   style: ITextStyle;
 }
 
-// Extend this union with new element types (e.g. media) as they are added
-export type TStoryElement = IStoryTextElement;
+export interface IImageStyle {
+  radius: number;
+}
+
+export interface IStoryImageElement extends IStoryElementBase {
+  type: EStoryElementType.IMAGE;
+  name: string;
+  // Data URL for the demo; will become the uploaded asset URL once a backend exists
+  url: string;
+  // Natural width / height of the image, kept while resizing
+  aspectRatio: number;
+  style: IImageStyle;
+}
+
+// Extend this union with new element types as they are added
+export type TStoryElement = IStoryTextElement | IStoryImageElement;
 
 export interface IDevice {
   type: EDeviceTypes;
@@ -53,12 +69,20 @@ export interface IDevice {
   height: number;
 }
 
-export interface IStoryBackgroundMedia {
+export interface IStoryMediaFile {
   type: EStoryMediaType;
   name: string;
   // Data URL (images) / object URL (videos) for the demo;
   // will become the uploaded asset URL once a backend exists
   url: string;
+}
+
+export interface IStoryImageFile extends IStoryMediaFile {
+  type: EStoryMediaType.IMAGE;
+  aspectRatio: number;
+}
+
+export interface IStoryBackgroundMedia extends IStoryMediaFile {
   sizing: EBackgroundSizing;
   position: EBackgroundPosition;
 }

@@ -7,9 +7,18 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Modal } from "@xm-package-katana-ui/modals";
 import { ChangeEvent, DragEvent, useEffect, useRef, useState } from "react";
 
-import { ACCEPTED_STORY_MEDIA_TYPES } from "../../../../ReusableMaterial/Constants/storyConstants";
-import { createStoryBackgroundMedia } from "../../../../ReusableMaterial/Functions/storyMedia";
-import { IStoryBackgroundMedia } from "../../../../ReusableMaterial/Interfaces/IStory";
+import {
+  ACCEPTED_STORY_IMAGE_TYPES,
+  ACCEPTED_STORY_MEDIA_TYPES,
+} from "../../../../ReusableMaterial/Constants/storyConstants";
+import {
+  createStoryBackgroundMedia,
+  createStoryImageFile,
+} from "../../../../ReusableMaterial/Functions/storyMedia";
+import {
+  IStoryBackgroundMedia,
+  IStoryImageFile,
+} from "../../../../ReusableMaterial/Interfaces/IStory";
 import {
   StyledBrowseButton,
   StyledDropZone,
@@ -22,13 +31,14 @@ import {
   StyledVideoCard,
 } from "./UploadMediaModalStyles";
 
-interface IProps {
-  onClose(): void;
-  onUpload(media: IStoryBackgroundMedia): void;
-}
+// `imagesOnly` is used for image elements: no videos and a lower GIF size limit
+type TProps = { onClose(): void } & (
+  | { imagesOnly?: false; onUpload(media: IStoryBackgroundMedia): void }
+  | { imagesOnly: true; onUpload(image: IStoryImageFile): void }
+);
 
-export default function UploadMediaModal(props: IProps) {
-  const { onClose, onUpload } = props;
+export default function UploadMediaModal(props: TProps) {
+  const { imagesOnly, onClose } = props;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMountedRef = useRef(true);
   const [isDragging, setIsDragging] = useState(false);
@@ -48,10 +58,15 @@ export default function UploadMediaModal(props: IProps) {
     setError(null);
     setIsProcessing(true);
     try {
-      const media = await createStoryBackgroundMedia(file);
-      // The modal may have been closed while the file was being checked
-      if (isMountedRef.current) onUpload(media);
-      else URL.revokeObjectURL(media.url);
+      if (props.imagesOnly) {
+        const image = await createStoryImageFile(file);
+        if (isMountedRef.current) props.onUpload(image);
+      } else {
+        const media = await createStoryBackgroundMedia(file);
+        // The modal may have been closed while the file was being checked
+        if (isMountedRef.current) props.onUpload(media);
+        else URL.revokeObjectURL(media.url);
+      }
     } catch (e) {
       if (!isMountedRef.current) return;
       setError(e instanceof Error ? e.message : "The file couldn't be read.");
@@ -88,7 +103,7 @@ export default function UploadMediaModal(props: IProps) {
 
   return (
     <Modal
-      title="Upload media"
+      title={imagesOnly ? "Upload image" : "Upload media"}
       onClose={onClose}
       dataTestId="upload-media-modal"
     >
@@ -100,19 +115,29 @@ export default function UploadMediaModal(props: IProps) {
         onDrop={handleDrop}
       >
         <StyledIllustration aria-hidden>
-          <StyledImageCard>
+          <StyledImageCard $centered={imagesOnly}>
             <FontAwesomeIcon icon={faImage} />
           </StyledImageCard>
-          <StyledVideoCard>
-            <FontAwesomeIcon icon={faVideo} />
-          </StyledVideoCard>
+          {!imagesOnly && (
+            <StyledVideoCard>
+              <FontAwesomeIcon icon={faVideo} />
+            </StyledVideoCard>
+          )}
         </StyledIllustration>
 
-        <StyledDropZoneTitle>Drag and drop your media here</StyledDropZoneTitle>
+        <StyledDropZoneTitle>
+          Drag and drop your {imagesOnly ? "image" : "media"} here
+        </StyledDropZoneTitle>
         <StyledMediaRules>
-          Image: 1080x2160, PNG, JPEG, WEBP, GIF (max 8MB for GIF)
-          <br />
-          Video: Up to 20 min or 128 MB, .mp4 or .mov and 9:18
+          {imagesOnly ? (
+            "Image: 1080x2160, PNG, JPEG, WEBP, GIF (max 3MB for GIF)"
+          ) : (
+            <>
+              Image: 1080x2160, PNG, JPEG, WEBP, GIF (max 8MB for GIF)
+              <br />
+              Video: Up to 20 min or 128 MB, .mp4 or .mov and 9:18
+            </>
+          )}
         </StyledMediaRules>
 
         {error && <StyledUploadError role="alert">{error}</StyledUploadError>}
@@ -123,12 +148,16 @@ export default function UploadMediaModal(props: IProps) {
           onClick={() => fileInputRef.current?.click()}
         >
           <FontAwesomeIcon icon={faArrowUpFromBracket} />
-          {isProcessing ? "Checking media..." : "Browse Media"}
+          {isProcessing
+            ? `Checking ${imagesOnly ? "image" : "media"}...`
+            : `Browse ${imagesOnly ? "Image" : "Media"}`}
         </StyledBrowseButton>
         <StyledHiddenMediaInput
           ref={fileInputRef}
           type="file"
-          accept={ACCEPTED_STORY_MEDIA_TYPES}
+          accept={
+            imagesOnly ? ACCEPTED_STORY_IMAGE_TYPES : ACCEPTED_STORY_MEDIA_TYPES
+          }
           data-testid="upload-media-input"
           onChange={handleInputChange}
         />

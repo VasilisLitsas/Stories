@@ -10,9 +10,11 @@ import {
   TStoryElement,
 } from "../../../../ReusableMaterial/Interfaces/IStory";
 import {
+  getElementAspectRatio,
   getSafeZone,
   isOutsideSafeZone,
 } from "../../../../ReusableMaterial/Functions/storyElements";
+import ImageElement from "../ImageElement/ImageElement";
 import ResizableElement, {
   ICenterSnap,
   NO_SNAP,
@@ -121,10 +123,12 @@ export default function DeviceCanvas(props: IProps) {
             label={
               element.type === EStoryElementType.TEXT
                 ? element.text
-                : element.type
+                : element.name
             }
             position={element.position}
             size={element.size}
+            rotation={element.rotation}
+            aspectRatio={getElementAspectRatio(element)}
             device={device}
             scale={scale}
             selected={active && element.id === selectedElementId}
@@ -141,6 +145,9 @@ export default function DeviceCanvas(props: IProps) {
           >
             {element.type === EStoryElementType.TEXT && (
               <TextElement element={element} />
+            )}
+            {element.type === EStoryElementType.IMAGE && (
+              <ImageElement element={element} />
             )}
           </ResizableElement>
         ))}

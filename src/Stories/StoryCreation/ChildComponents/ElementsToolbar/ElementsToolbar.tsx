@@ -1,11 +1,13 @@
 import { EStoryToolbarSections } from "../../../../ReusableMaterial/Enums/EStoryToolbarSections";
 import { ETextVariant } from "../../../../ReusableMaterial/Enums/EStoryElementTypes";
+import { IStoryImageFile } from "../../../../ReusableMaterial/Interfaces/IStory";
 import MediaElementsToolbar from "./MediaElementsToolbar";
 import TextElementsToolbar from "./TextElementsToolbar";
 
 interface IProps {
   section: EStoryToolbarSections;
   onAddText(variant: ETextVariant): void;
+  onAddImage(image: IStoryImageFile): void;
 }
 
 export const TOOLBAR_SECTION_TITLES: Record<EStoryToolbarSections, string> = {
@@ -14,13 +16,13 @@ export const TOOLBAR_SECTION_TITLES: Record<EStoryToolbarSections, string> = {
 };
 
 export default function ElementsToolbar(props: IProps) {
-  const { onAddText, section } = props;
+  const { onAddImage, onAddText, section } = props;
 
   switch (section) {
     case EStoryToolbarSections.TEXT:
       return <TextElementsToolbar onAddText={onAddText} />;
     case EStoryToolbarSections.MEDIA:
-      return <MediaElementsToolbar />;
+      return <MediaElementsToolbar onAddImage={onAddImage} />;
     default:
       return null;
   }

@@ -45,10 +45,10 @@ const StyledPhoneCard = styled.div`
   font-size: 28px;
 `;
 
-export const StyledImageCard = styled(StyledPhoneCard)`
-  left: 24px;
+export const StyledImageCard = styled(StyledPhoneCard)<{ $centered?: boolean }>`
+  left: ${({ $centered }) => ($centered ? "54px" : "24px")};
   z-index: 1;
-  transform: rotate(-14deg);
+  transform: rotate(${({ $centered }) => ($centered ? 0 : -14)}deg);
   background: linear-gradient(180deg, #d9c8f5 0%, #6d38d6 100%);
 `;
 
