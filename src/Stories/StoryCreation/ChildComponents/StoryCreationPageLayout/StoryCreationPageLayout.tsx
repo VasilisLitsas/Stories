@@ -9,6 +9,7 @@ import {
 } from "../../../../ReusableMaterial/Functions/storyGroup";
 import { IStoryGroup } from "../../../../ReusableMaterial/Interfaces/IStory";
 import { IStoryCreationContext } from "../../storyCreationContext";
+import StoryPreview from "../StoryPreview/StoryPreview";
 import {
   StyledMainContent,
   StyledStoryCreationLayout,
@@ -21,6 +22,7 @@ export default function StoryCreationPageLayout() {
     createStoryGroup(),
   );
   const [showExitConfirmation, setShowExitConfirmation] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const outletContext: IStoryCreationContext = {
     storyGroup,
     setStoryGroup,
@@ -39,11 +41,18 @@ export default function StoryCreationPageLayout() {
         }
         onExit={() => setShowExitConfirmation(true)}
         onSave={handleSave}
+        onPreview={() => setShowPreview(true)}
       />
       <StoryCreationSideBar />
       <StyledMainContent>
         <Outlet context={outletContext} />
       </StyledMainContent>
+      {showPreview && (
+        <StoryPreview
+          storyGroup={storyGroup}
+          onClose={() => setShowPreview(false)}
+        />
+      )}
       {showExitConfirmation && (
         <ConfirmationModal
           subtitle="Any unsaved changes that will be lost. Do you want to exit?"

@@ -25,12 +25,14 @@ interface IStoryCreationTopBarProps {
   onChangeDevice: (device: EDeviceTypes) => void;
   onExit: () => void;
   onSave: () => void;
+  onPreview: () => void;
 }
 
 export default function StoryCreationTopBar({
   device,
   onChangeDevice,
   onExit,
+  onPreview,
   onSave,
 }: IStoryCreationTopBarProps) {
   const { isDark, toggleTheme } = useContext(ThemeContext);
@@ -60,8 +62,7 @@ export default function StoryCreationTopBar({
       <StyledTopBarSection $justify="center">
         <DeviceDropdown device={device} onChange={onChangeDevice} />
         <StyledDiv>|</StyledDiv>
-        {/* TODO: implement the story group preview */}
-        <StyledTopBarButton type="button">
+        <StyledTopBarButton type="button" onClick={onPreview}>
           <FontAwesomeIcon icon={faEye} />
           Preview on Web
         </StyledTopBarButton>

@@ -135,6 +135,10 @@ export const FONT_WEIGHT_OPTIONS = [
 
 export const DEFAULT_BACKGROUND_COLOR = "#FFFFFF";
 
+// How long a story without a background video is shown in the preview;
+// video stories last as long as their video
+export const STORY_DURATION_MS = 7000;
+
 // Applied every time new background media is uploaded
 export const DEFAULT_BACKGROUND_MEDIA_LAYOUT = {
   sizing: EBackgroundSizing.FIT,
