@@ -23,7 +23,7 @@ export default function MediaElementsToolbar(props: IProps) {
       <Button
         text="Upload Image"
         icon={EIcons.UPLOAD}
-        appearance={EButtonAppearance.light}
+        appearance={EButtonAppearance.primary}
         fillType={EButtonFillType.outlined}
         fullWidth
         onClick={() => setShowUploadModal(true)}
