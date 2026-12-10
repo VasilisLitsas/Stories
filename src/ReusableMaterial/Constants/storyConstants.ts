@@ -183,8 +183,10 @@ export const STORY_MEDIA_RULES = {
   },
 };
 
-export const ACCEPTED_BACKGROUND_IMAGE_TYPES =
-  STORY_MEDIA_RULES.image.mimeTypes.join(",");
+export const ACCEPTED_STORY_VIDEO_TYPES = [
+  ...STORY_MEDIA_RULES.video.mimeTypes,
+  ...STORY_MEDIA_RULES.video.extensions,
+].join(",");
 
 export const ACCEPTED_STORY_IMAGE_TYPES = [
   ...STORY_MEDIA_RULES.image.mimeTypes,

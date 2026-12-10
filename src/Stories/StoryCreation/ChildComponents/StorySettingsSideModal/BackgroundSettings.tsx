@@ -17,11 +17,13 @@ import {
   ReactElement,
   useEffect,
   useRef,
+  useState,
 } from "react";
 
 import AutoApplyColorPicker from "../../../../ReusableComponents/CustomComponents/AutoApplyColorPicker/AutoApplyColorPicker";
 import {
-  ACCEPTED_BACKGROUND_IMAGE_TYPES,
+  ACCEPTED_STORY_IMAGE_TYPES,
+  ACCEPTED_STORY_VIDEO_TYPES,
   BACKGROUND_POSITION_OPTIONS,
   BACKGROUND_SIZING_LABELS,
   DEFAULT_BACKGROUND_MEDIA_LAYOUT,
@@ -31,10 +33,8 @@ import {
   EBackgroundSizing,
   EStoryMediaType,
 } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
-import {
-  colorToHex,
-  readFileAsDataUrl,
-} from "../../../../ReusableMaterial/Functions/storyElements";
+import { colorToHex } from "../../../../ReusableMaterial/Functions/storyElements";
+import { createStoryBackgroundMedia } from "../../../../ReusableMaterial/Functions/storyMedia";
 import {
   IStoryBackground,
   IStoryBackgroundMedia,
@@ -43,6 +43,7 @@ import {
   StyledSettingsSection,
   StyledSettingsSectionTitle,
 } from "../ElementSettingsSideModal/ElementSettingsStyles";
+import { StyledUploadError } from "../UploadMediaModal/UploadMediaModalStyles";
 import {
   StyledColorSwatch,
   StyledColorValue,
@@ -74,6 +75,13 @@ const POSITION_DROPDOWN_EXTRA_PROPS = {
 export default function BackgroundSettings(props: IProps) {
   const { background, onChange, onPreviewPosition } = props;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  // Tied to the background it was raised for, so it disappears once the
+  // background changes or another story becomes active
+  const [uploadError, setUploadError] = useState<{
+    background: IStoryBackground;
+    message: string;
+  } | null>(null);
 
   // Never leave a stale preview behind
   useEffect(() => () => onPreviewPosition(null), [onPreviewPosition]);
@@ -100,24 +108,45 @@ export default function BackgroundSettings(props: IProps) {
     });
   };
 
+  const { media } = background;
+  // Background media can only be replaced with media of the same type
+  const mediaType = media?.type ?? EStoryMediaType.IMAGE;
+  const isVideo = mediaType === EStoryMediaType.VIDEO;
+  const error =
+    uploadError?.background === background ? uploadError.message : null;
+
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     // Reset so selecting the same file again still triggers onChange
     e.target.value = "";
-    if (!file) return;
+    if (!file || isProcessing) return;
 
-    const url = await readFileAsDataUrl(file);
-    onChange({
-      media: {
-        ...DEFAULT_BACKGROUND_MEDIA_LAYOUT,
-        type: EStoryMediaType.IMAGE,
-        name: file.name,
-        url,
-      },
-    });
+    setUploadError(null);
+    setIsProcessing(true);
+    try {
+      const newMedia = await createStoryBackgroundMedia(file);
+      if (newMedia.type !== mediaType) {
+        if (newMedia.type === EStoryMediaType.VIDEO) {
+          URL.revokeObjectURL(newMedia.url);
+        }
+        throw new Error(
+          isVideo
+            ? "A video background can only be replaced with a video (.mp4 or .mov)."
+            : "An image background can only be replaced with an image (PNG, JPEG, WEBP or GIF)."
+        );
+      }
+      onChange({ media: newMedia });
+    } catch (err) {
+      setUploadError({
+        background,
+        message:
+          err instanceof Error ? err.message : "The file couldn't be read.",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
-  const { media } = background;
   const selectedPosition = BACKGROUND_POSITION_OPTIONS.find(
     (option) =>
       option.value ===
@@ -139,7 +168,10 @@ export default function BackgroundSettings(props: IProps) {
         <StyledValueBox>
           <StyledMediaButton
             type="button"
-            title="Upload background image"
+            title={
+              isVideo ? "Replace background video" : "Upload background image"
+            }
+            disabled={isProcessing}
             onClick={() => fileInputRef.current?.click()}
           >
             <StyledThumbnail
@@ -152,7 +184,9 @@ export default function BackgroundSettings(props: IProps) {
                 <FontAwesomeIcon icon={faVideo} />
               )}
             </StyledThumbnail>
-            <span>{media?.name ?? "Image"}</span>
+            <span>
+              {isProcessing ? "Checking media..." : media?.name ?? "Image"}
+            </span>
           </StyledMediaButton>
           {media && (
             <IconButton
@@ -164,12 +198,15 @@ export default function BackgroundSettings(props: IProps) {
           <StyledHiddenFileInput
             ref={fileInputRef}
             type="file"
-            accept={ACCEPTED_BACKGROUND_IMAGE_TYPES}
-            data-testid="background-image-input"
+            accept={
+              isVideo ? ACCEPTED_STORY_VIDEO_TYPES : ACCEPTED_STORY_IMAGE_TYPES
+            }
+            data-testid="background-media-input"
             onChange={handleFileChange}
           />
         </StyledValueBox>
       </StyledSettingsRow>
+      {error && <StyledUploadError role="alert">{error}</StyledUploadError>}
 
       {media && (
         <>

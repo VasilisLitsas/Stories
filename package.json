@@ -1,6 +1,6 @@
 {
   "name": "stories-gui",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "dependencies": {
     "@azure/msal-browser": "^2.34.0",
