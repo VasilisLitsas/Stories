@@ -19,7 +19,7 @@ export const StyledAddTextButton = styled.button<{
   color: var(${EThemeVariables.HeadingsColor});
   font-size: ${({ $fontSize }) => $fontSize}px;
   font-weight: ${({ $fontWeight }) => $fontWeight};
-  text-align: left;
+  text-align: canter;
   cursor: pointer;
   transition: background-color 150ms ease-out, border-color 150ms ease-out;
 

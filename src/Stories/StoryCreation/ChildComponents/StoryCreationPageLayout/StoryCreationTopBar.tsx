@@ -41,7 +41,7 @@ export default function StoryCreationTopBar({
       <StyledTopBarSection $justify="flex-start">
         <StyledBrand>
           <img src={logo} alt="XM logo" />
-          <StyledSpan fontSize="22px" fontWeight="400">
+          <StyledSpan fontSize="18px" fontWeight="400">
             Story Studio v{packageJson.version}
           </StyledSpan>
         </StyledBrand>
