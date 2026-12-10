@@ -139,6 +139,11 @@ export const DEFAULT_BACKGROUND_COLOR = "#FFFFFF";
 // video stories last as long as their video
 export const STORY_DURATION_MS = 7000;
 
+// Element timings snap to this step, which is also their shortest visible time
+export const TIMING_STEP_MS = 100;
+
+export const ELEMENT_FADE_IN_MS = 400;
+
 // Applied every time new background media is uploaded
 export const DEFAULT_BACKGROUND_MEDIA_LAYOUT = {
   sizing: EBackgroundSizing.FIT,

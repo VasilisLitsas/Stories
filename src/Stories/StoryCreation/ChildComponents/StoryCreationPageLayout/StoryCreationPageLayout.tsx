@@ -26,6 +26,7 @@ export default function StoryCreationPageLayout() {
   const outletContext: IStoryCreationContext = {
     storyGroup,
     setStoryGroup,
+    isPreviewOpen: showPreview,
   };
 
   // TODO: replace with the actual save / exit flows

@@ -4,23 +4,37 @@ import { Input, Switch } from "@xm-package-katana-ui/inputs";
 import { Tooltip } from "@xm-package-katana-ui/popups";
 
 import { EBackgroundPosition } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
+import { IStoryPlaybackControls } from "../../../../ReusableMaterial/Hooks/useStoryPlayback";
 import {
+  IElementTiming,
   IStoryBackground,
   IStorySettings,
+  TStoryElement,
 } from "../../../../ReusableMaterial/Interfaces/IStory";
 import { StyledSettingsSection } from "../ElementSettingsSideModal/ElementSettingsStyles";
 import BackgroundSettings from "./BackgroundSettings";
+import DurationSettings from "./DurationSettings";
 
 interface IProps {
   settings: IStorySettings;
   onChange(changes: Partial<IStorySettings>): void;
   onPreviewBackgroundPosition(position: EBackgroundPosition | null): void;
+  elements: TStoryElement[];
+  playback: IStoryPlaybackControls;
+  onElementTimingChange(id: string, timing: IElementTiming): void;
 }
 
 const toDate = (value: string | null) => (value ? new Date(value) : null);
 
 export default function GeneralStorySettings(props: IProps) {
-  const { onChange, onPreviewBackgroundPosition, settings } = props;
+  const {
+    elements,
+    onChange,
+    onElementTimingChange,
+    onPreviewBackgroundPosition,
+    playback,
+    settings,
+  } = props;
   const startDate = toDate(settings.startDate);
   const endDate = toDate(settings.endDate);
 
@@ -91,6 +105,12 @@ export default function GeneralStorySettings(props: IProps) {
         background={settings.background}
         onChange={handleBackgroundChange}
         onPreviewPosition={onPreviewBackgroundPosition}
+      />
+
+      <DurationSettings
+        playback={playback}
+        elements={elements}
+        onElementTimingChange={onElementTimingChange}
       />
     </>
   );

@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { DEVICES } from "../../ReusableMaterial/Constants/storyConstants";
 import { ETextVariant } from "../../ReusableMaterial/Enums/EStoryElementTypes";
-import { EBackgroundPosition } from "../../ReusableMaterial/Enums/EStoryMediaTypes";
+import {
+  EBackgroundPosition,
+  EStoryMediaType,
+} from "../../ReusableMaterial/Enums/EStoryMediaTypes";
 import {
   EStoryToolbarSections,
   STORY_TOOLBAR_SECTION_PARAM,
@@ -18,7 +21,13 @@ import {
   createStory,
   duplicateStory,
 } from "../../ReusableMaterial/Functions/storyGroup";
+import { getStoryDurationMs } from "../../ReusableMaterial/Functions/storyTiming";
 import {
+  IStoryPlaybackControls,
+  useStoryPlayback,
+} from "../../ReusableMaterial/Hooks/useStoryPlayback";
+import {
+  IElementTiming,
   IPosition,
   ISize,
   IStory,
@@ -56,7 +65,8 @@ const ARROW_KEY_DELTAS: Record<string, IPosition> = {
 
 export default function StoryCreation() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { setStoryGroup, storyGroup } = useStoryCreationContext();
+  const { isPreviewOpen, setStoryGroup, storyGroup } =
+    useStoryCreationContext();
   const { stories } = storyGroup;
   // The last story is the one being edited by default
   const [activeStoryId, setActiveStoryId] = useState(
@@ -101,6 +111,44 @@ export default function StoryCreation() {
     });
   }, [stories, story.id, previewBackgroundPosition]);
 
+  // Playback of the active story; elements animate while it plays
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const storyMedia = story.settings.background.media;
+  const storyDurationMs = getStoryDurationMs(story);
+  const { clock, seek } = useStoryPlayback({
+    storyKey: `${story.id}:${storyMedia?.url ?? ""}`,
+    durationMs: storyDurationMs,
+    playing: isPlaying,
+    muted,
+    videoRef,
+    onEnded: () => {
+      // Back to editing, where every element is visible
+      setIsPlaying(false);
+      seek(0);
+    },
+  });
+
+  // Stop playing when the preview opens (adjusting state while rendering,
+  // as React recommends over an effect)
+  const [wasPreviewOpen, setWasPreviewOpen] = useState(isPreviewOpen);
+  if (wasPreviewOpen !== isPreviewOpen) {
+    setWasPreviewOpen(isPreviewOpen);
+    if (isPreviewOpen) setIsPlaying(false);
+  }
+
+  const playbackControls: IStoryPlaybackControls = {
+    clock,
+    durationMs: storyDurationMs,
+    isPlaying,
+    muted,
+    hasAudio: storyMedia?.type === EStoryMediaType.VIDEO,
+    onTogglePlay: () => setIsPlaying((prev) => !prev),
+    onToggleMute: () => setMuted((prev) => !prev),
+    onSeek: seek,
+  };
+
   const closeLeftToolbar = () =>
     setSearchParams((params) => {
       params.delete(STORY_TOOLBAR_SECTION_PARAM);
@@ -131,6 +179,8 @@ export default function StoryCreation() {
   );
 
   const activateStory = (id: string) => {
+    // The clock rewinds by itself once the active story changes
+    setIsPlaying(false);
     setActiveStoryId(id);
     setSelectedElementId(null);
   };
@@ -191,6 +241,9 @@ export default function StoryCreation() {
   );
 
   // Reads the element from the latest state so a queued aspect ratio change is respected
+  const updateElementTiming = (id: string, timing: IElementTiming) =>
+    updateElement(id, { timing });
+
   const updateElementLayout = useCallback(
     (id: string, position: IPosition, size: ISize) =>
       updateActiveStory((prev) => ({
@@ -288,6 +341,12 @@ export default function StoryCreation() {
           device={device}
           stories={canvasStories}
           activeStoryId={story.id}
+          activeStoryPlayback={{
+            clock,
+            playing: isPlaying,
+            durationMs: storyDurationMs,
+            videoRef,
+          }}
           selectedElementId={selectedElementId}
           onActivateStory={activateStory}
           onSelectElement={setSelectedElementId}
@@ -307,6 +366,7 @@ export default function StoryCreation() {
             appendTo={rightSideModalContainer}
             element={selectedElement}
             device={device}
+            storyDurationMs={storyDurationMs}
             onClose={() => setSelectedElementId(null)}
             onDelete={() => deleteElement(selectedElement.id)}
             onUpdate={(changes) => updateElement(selectedElement.id, changes)}
@@ -320,6 +380,9 @@ export default function StoryCreation() {
             settings={story.settings}
             onChange={updateStorySettings}
             onPreviewBackgroundPosition={setPreviewBackgroundPosition}
+            elements={story.elements}
+            playback={playbackControls}
+            onElementTimingChange={updateElementTiming}
           />
         ))}
     </StyledStoryCreation>

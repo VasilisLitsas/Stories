@@ -7,6 +7,8 @@ import { IStoryGroup } from "../../ReusableMaterial/Interfaces/IStory";
 export interface IStoryCreationContext {
   storyGroup: IStoryGroup;
   setStoryGroup: Dispatch<SetStateAction<IStoryGroup>>;
+  // The editor pauses its own playback while the preview is open
+  isPreviewOpen: boolean;
 }
 
 export const useStoryCreationContext = () =>

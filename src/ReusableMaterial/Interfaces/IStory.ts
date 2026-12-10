@@ -20,6 +20,13 @@ export interface ISize {
   height: number;
 }
 
+// When an element is visible while its story plays (ms from the story start)
+export interface IElementTiming {
+  startMs: number;
+  // null = until the story ends, so it follows the story's duration
+  endMs: number | null;
+}
+
 export interface IStoryElementBase {
   id: string;
   type: EStoryElementType;
@@ -27,6 +34,7 @@ export interface IStoryElementBase {
   size: ISize;
   // Degrees clockwise, around the element's center
   rotation: number;
+  timing: IElementTiming;
 }
 
 export interface ITextStyle {
@@ -83,6 +91,8 @@ export interface IStoryImageFile extends IStoryMediaFile {
 }
 
 export interface IStoryBackgroundMedia extends IStoryMediaFile {
+  // Videos only; a video story lasts as long as its video
+  durationMs?: number;
   sizing: EBackgroundSizing;
   position: EBackgroundPosition;
 }

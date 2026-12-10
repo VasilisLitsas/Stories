@@ -3,7 +3,12 @@ import { SideModal } from "@xm-package-katana-ui/modals";
 import { useState } from "react";
 
 import { EBackgroundPosition } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
-import { IStorySettings } from "../../../../ReusableMaterial/Interfaces/IStory";
+import { IStoryPlaybackControls } from "../../../../ReusableMaterial/Hooks/useStoryPlayback";
+import {
+  IElementTiming,
+  IStorySettings,
+  TStoryElement,
+} from "../../../../ReusableMaterial/Interfaces/IStory";
 import GeneralStorySettings from "./GeneralStorySettings";
 
 interface IProps {
@@ -11,11 +16,22 @@ interface IProps {
   appendTo: HTMLDivElement;
   onChange(changes: Partial<IStorySettings>): void;
   onPreviewBackgroundPosition(position: EBackgroundPosition | null): void;
+  elements: TStoryElement[];
+  playback: IStoryPlaybackControls;
+  onElementTimingChange(id: string, timing: IElementTiming): void;
 }
 
 // Shown on the right whenever no story element is selected
 export default function StorySettingsSideModal(props: IProps) {
-  const { appendTo, onChange, onPreviewBackgroundPosition, settings } = props;
+  const {
+    appendTo,
+    elements,
+    onChange,
+    onElementTimingChange,
+    onPreviewBackgroundPosition,
+    playback,
+    settings,
+  } = props;
   const [selectedTab, setSelectedTab] = useState(0);
 
   return (
@@ -37,6 +53,9 @@ export default function StorySettingsSideModal(props: IProps) {
                 settings={settings}
                 onChange={onChange}
                 onPreviewBackgroundPosition={onPreviewBackgroundPosition}
+                elements={elements}
+                playback={playback}
+                onElementTimingChange={onElementTimingChange}
               />
             ),
           },

@@ -3,6 +3,14 @@ import { memo, Ref } from "react";
 import { EStoryElementType } from "../../../../ReusableMaterial/Enums/EStoryElementTypes";
 import { EStoryMediaType } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
 import {
+  getElementOpacity,
+  getStoryDurationMs,
+} from "../../../../ReusableMaterial/Functions/storyTiming";
+import {
+  PlaybackClock,
+  usePlaybackTime,
+} from "../../../../ReusableMaterial/Hooks/useStoryPlayback";
+import {
   IDevice,
   IStory,
 } from "../../../../ReusableMaterial/Interfaces/IStory";
@@ -18,16 +26,19 @@ interface IProps {
   story: IStory;
   device: IDevice;
   scale: number;
-  // Only the playing story passes these; other videos stay paused on their first frame
+  // Only the playing story passes these: its video is controlled through
+  // `videoRef` and its elements animate with `clock`. Others are shown static.
   videoRef?: Ref<HTMLVideoElement>;
-  muted?: boolean;
-  onVideoEnded?(): void;
+  clock?: PlaybackClock;
 }
 
 // Read-only rendering of a story, at device size scaled by `scale`.
-// Memoized so the preview's per-frame progress updates don't re-render it.
+// Memoized so the preview's per-frame progress updates don't re-render it;
+// the playing story re-renders through its clock subscription instead.
 function StoryRenderer(props: IProps) {
-  const { device, muted = true, onVideoEnded, scale, story, videoRef } = props;
+  const { clock, device, scale, story, videoRef } = props;
+  const timeMs = usePlaybackTime(clock);
+  const durationMs = getStoryDurationMs(story);
   const { color, media } = story.settings.background;
   const mediaLayoutStyle = media
     ? { objectFit: media.sizing, objectPosition: media.position }
@@ -56,10 +67,9 @@ function StoryRenderer(props: IProps) {
           src={media.url}
           style={mediaLayoutStyle}
           data-testid="preview-video"
-          muted={muted}
+          muted
           playsInline
           preload={videoRef ? "auto" : "metadata"}
-          onEnded={onVideoEnded}
         />
       )}
       {story.elements.map((element) => (
@@ -74,6 +84,9 @@ function StoryRenderer(props: IProps) {
             transform: element.rotation
               ? `rotate(${element.rotation}deg)`
               : undefined,
+            opacity: clock
+              ? getElementOpacity(element.timing, timeMs, durationMs)
+              : 1,
           }}
         >
           {element.type === EStoryElementType.TEXT && (

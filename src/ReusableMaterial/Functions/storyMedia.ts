@@ -115,7 +115,15 @@ export const createStoryBackgroundMedia = async (
         `Videos can't be longer than ${maxDurationSeconds / 60} minutes.`
       );
     }
-    return { ...DEFAULT_BACKGROUND_MEDIA_LAYOUT, type, name: file.name, url };
+    return {
+      ...DEFAULT_BACKGROUND_MEDIA_LAYOUT,
+      type,
+      name: file.name,
+      url,
+      // Some files don't report a duration; those stories use the default one
+      ...(Number.isFinite(duration) &&
+        duration > 0 && { durationMs: Math.round(duration * 1000) }),
+    };
   }
 
   throw new Error(

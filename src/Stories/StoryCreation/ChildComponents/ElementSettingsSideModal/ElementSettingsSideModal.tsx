@@ -17,6 +17,7 @@ import {
   ITextStyle,
   TStoryElement,
 } from "../../../../ReusableMaterial/Interfaces/IStory";
+import ElementDurationSettings from "./ElementDurationSettings";
 import ImageSettings from "./ImageSettings";
 import PositionSizeSettings from "./PositionSizeSettings";
 import TextSettings from "./TextSettings";
@@ -24,6 +25,7 @@ import TextSettings from "./TextSettings";
 interface IProps {
   element: TStoryElement;
   device: IDevice;
+  storyDurationMs: number;
   appendTo: HTMLDivElement;
   onClose(): void;
   onDelete(): void;
@@ -45,6 +47,7 @@ export default function ElementSettingsSideModal(props: IProps) {
     onDelete,
     onLayoutChange,
     onUpdate,
+    storyDurationMs,
   } = props;
 
   const handleStyleChange = (changes: Partial<ITextStyle | IImageStyle>) =>
@@ -104,6 +107,11 @@ export default function ElementSettingsSideModal(props: IProps) {
           />
         )}
       </PositionSizeSettings>
+      <ElementDurationSettings
+        timing={element.timing}
+        storyDurationMs={storyDurationMs}
+        onChange={(timing) => onUpdate({ timing })}
+      />
     </SideModal>
   );
 }

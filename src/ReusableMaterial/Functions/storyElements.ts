@@ -9,6 +9,7 @@ import {
 import { EStoryElementType, ETextVariant } from "../Enums/EStoryElementTypes";
 import {
   IDevice,
+  IElementTiming,
   IPosition,
   ISize,
   IStoryImageElement,
@@ -19,6 +20,8 @@ import {
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), Math.max(min, max));
+
+const DEFAULT_ELEMENT_TIMING: IElementTiming = { startMs: 0, endMs: null };
 
 // Centers a new element, cascading it so it doesn't stack exactly on top of another
 const getNewElementPosition = (
@@ -59,6 +62,7 @@ export const createTextElement = (
     position: getNewElementPosition(preset.size, device, existingElements),
     size: { ...preset.size },
     rotation: 0,
+    timing: { ...DEFAULT_ELEMENT_TIMING },
     style: { ...preset.style },
   };
 };
@@ -91,6 +95,7 @@ export const createImageElement = (
     position: getNewElementPosition(size, device, existingElements),
     size,
     rotation: 0,
+    timing: { ...DEFAULT_ELEMENT_TIMING },
     style: { radius: 0 },
   };
 };

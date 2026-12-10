@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { RefObject, useState } from "react";
 
 import { EStoryElementType } from "../../../../ReusableMaterial/Enums/EStoryElementTypes";
 import { EStoryMediaType } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
@@ -14,6 +14,11 @@ import {
   getSafeZone,
   isOutsideSafeZone,
 } from "../../../../ReusableMaterial/Functions/storyElements";
+import { getElementOpacity } from "../../../../ReusableMaterial/Functions/storyTiming";
+import {
+  PlaybackClock,
+  usePlaybackTime,
+} from "../../../../ReusableMaterial/Hooks/useStoryPlayback";
 import ImageElement from "../ImageElement/ImageElement";
 import ResizableElement, {
   ICenterSnap,
@@ -29,8 +34,17 @@ import {
   StyledUnsafeArea,
 } from "./DeviceCanvasStyles";
 
+// Only passed to the active story
+export interface ICanvasPlayback {
+  clock: PlaybackClock;
+  playing: boolean;
+  durationMs: number;
+  videoRef: RefObject<HTMLVideoElement | null>;
+}
+
 interface IProps {
   device: IDevice;
+  playback?: ICanvasPlayback;
   scale: number;
   background: IStoryBackground;
   elements: TStoryElement[];
@@ -51,6 +65,7 @@ export default function DeviceCanvas(props: IProps) {
     onActivate,
     onChangeElementLayout,
     onSelectElement,
+    playback,
     scale,
     selectedElementId,
   } = props;
@@ -58,6 +73,9 @@ export default function DeviceCanvas(props: IProps) {
     string | null
   >(null);
   const [centerSnap, setCenterSnap] = useState<ICenterSnap>(NO_SNAP);
+  const timeMs = usePlaybackTime(playback?.clock);
+  // Elements are animated while playing or paused mid-story; otherwise all are shown for editing
+  const animating = !!playback && (playback.playing || timeMs > 0);
 
   const interactingElement = elements.find(
     (el) => el.id === interactingElementId
@@ -106,15 +124,17 @@ export default function DeviceCanvas(props: IProps) {
           />
         )}
         {media?.type === EStoryMediaType.VIDEO && (
+          // Paused on its first frame until the story is played; the
+          // playback hook controls play / pause / mute of the active one
           <StyledBackgroundVideo
             key={media.url}
+            ref={playback?.videoRef}
             src={media.url}
             data-testid="background-video"
             style={mediaLayoutStyle}
-            autoPlay
             muted
-            loop
             playsInline
+            preload="auto"
           />
         )}
         {elements.map((element) => (
@@ -143,12 +163,26 @@ export default function DeviceCanvas(props: IProps) {
             }
             onSnapChange={setCenterSnap}
           >
-            {element.type === EStoryElementType.TEXT && (
-              <TextElement element={element} />
-            )}
-            {element.type === EStoryElementType.IMAGE && (
-              <ImageElement element={element} />
-            )}
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                opacity: animating
+                  ? getElementOpacity(
+                      element.timing,
+                      timeMs,
+                      playback.durationMs
+                    )
+                  : 1,
+              }}
+            >
+              {element.type === EStoryElementType.TEXT && (
+                <TextElement element={element} />
+              )}
+              {element.type === EStoryElementType.IMAGE && (
+                <ImageElement element={element} />
+              )}
+            </div>
           </ResizableElement>
         ))}
         {centerSnap.x && (

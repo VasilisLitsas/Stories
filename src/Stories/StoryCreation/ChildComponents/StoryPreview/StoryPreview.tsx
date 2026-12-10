@@ -10,15 +10,17 @@ import {
   faXmark,
 } from "@fortawesome/pro-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import logo from "../../../../Assets/images/xmGlobalLogoSmall.svg";
-import {
-  DEVICES,
-  STORY_DURATION_MS,
-} from "../../../../ReusableMaterial/Constants/storyConstants";
+import { DEVICES } from "../../../../ReusableMaterial/Constants/storyConstants";
 import { EStoryMediaType } from "../../../../ReusableMaterial/Enums/EStoryMediaTypes";
+import { getStoryDurationMs } from "../../../../ReusableMaterial/Functions/storyTiming";
+import {
+  usePlaybackTime,
+  useStoryPlayback,
+} from "../../../../ReusableMaterial/Hooks/useStoryPlayback";
 import { IStoryGroup } from "../../../../ReusableMaterial/Interfaces/IStory";
 import StoryRenderer from "./StoryRenderer";
 import {
@@ -75,9 +77,6 @@ export default function StoryPreview(props: IProps) {
   const device = DEVICES[storyGroup.device];
 
   const [index, setIndex] = useState(0);
-  // 0..1 of the current story
-  const [progress, setProgress] = useState(0);
-  const progressRef = useRef(0);
   const [paused, setPaused] = useState(false);
   const [finished, setFinished] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -91,6 +90,7 @@ export default function StoryPreview(props: IProps) {
   const nextStory = stories[index + 1];
   const isVideo =
     story.settings.background.media?.type === EStoryMediaType.VIDEO;
+  const durationMs = getStoryDurationMs(story);
 
   const storyHeight = Math.max(
     MIN_STORY_HEIGHT,
@@ -104,37 +104,39 @@ export default function StoryPreview(props: IProps) {
     height: device.height * sideScale,
   };
 
-  const updateProgress = (value: number) => {
-    progressRef.current = value;
-    setProgress(value);
+  const { clock, seek } = useStoryPlayback({
+    storyKey: story.id,
+    durationMs,
+    playing: !paused,
+    muted,
+    videoRef,
+    onEnded: () => goNext(),
+    onAutoplayMuted: () => setMuted(true),
+    onPlaybackBlocked: () => setPaused(true),
+  });
+  const timeMs = usePlaybackTime(clock);
+  const progress = timeMs / durationMs;
+
+  const goTo = (nextIndex: number) => {
+    // Only the end of the group pauses by itself; a manual pause is kept
+    if (finished) {
+      setFinished(false);
+      setPaused(false);
+    }
+    // Restarting the same story keeps its clock, so rewind it
+    seek(0);
+    setIndex(nextIndex);
   };
 
-  const goTo = useCallback(
-    (nextIndex: number) => {
-      progressRef.current = 0;
-      setProgress(0);
-      // Only the end of the group pauses by itself; a manual pause is kept
-      if (finished) {
-        setFinished(false);
-        setPaused(false);
-      }
-      setIndex(nextIndex);
-      // Restarting the same story keeps its video element, so rewind it
-      if (videoRef.current) videoRef.current.currentTime = 0;
-    },
-    [finished]
-  );
-
-  const goNext = useCallback(() => {
+  function goNext() {
     if (index < stories.length - 1) {
       goTo(index + 1);
       return;
     }
-    progressRef.current = 1;
-    setProgress(1);
+    seek(durationMs);
     setPaused(true);
     setFinished(true);
-  }, [goTo, index, stories.length]);
+  }
 
   const goPrev = () => goTo(Math.max(0, index - 1));
 
@@ -145,56 +147,6 @@ export default function StoryPreview(props: IProps) {
       setPaused((prev) => !prev);
     }
   };
-
-  // Drives the progress bar; stories without a video advance after STORY_DURATION_MS
-  useEffect(() => {
-    if (paused) return;
-
-    let frame: number;
-    const startedAt =
-      performance.now() - progressRef.current * STORY_DURATION_MS;
-    const tick = (now: number) => {
-      if (isVideo) {
-        const video = videoRef.current;
-        if (video && Number.isFinite(video.duration) && video.duration > 0) {
-          updateProgress(video.currentTime / video.duration);
-        }
-      } else {
-        const elapsed = (now - startedAt) / STORY_DURATION_MS;
-        if (elapsed >= 1) {
-          goNext();
-          return;
-        }
-        updateProgress(elapsed);
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-
-    return () => cancelAnimationFrame(frame);
-  }, [goNext, isVideo, paused]);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    if (paused) {
-      video.pause();
-      return;
-    }
-    video.play().catch((e: DOMException) => {
-      if (e.name !== "NotAllowedError") return;
-      // The browser blocked playback with sound, retry muted
-      video.muted = true;
-      setMuted(true);
-      video.play().catch(() => setPaused(true));
-    });
-  }, [index, paused]);
-
-  // `muted` is only applied as an attribute on mount, so sync the property
-  useEffect(() => {
-    if (videoRef.current) videoRef.current.muted = muted;
-  }, [index, muted]);
 
   useEffect(() => {
     overlayRef.current?.focus();
@@ -363,8 +315,7 @@ export default function StoryPreview(props: IProps) {
             device={device}
             scale={scale}
             videoRef={videoRef}
-            muted={muted}
-            onVideoEnded={goNext}
+            clock={clock}
           />
         </StyledActiveStory>
 

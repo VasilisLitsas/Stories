@@ -15,7 +15,7 @@ import {
   IStory,
   IStoryBackgroundMedia,
 } from "../../../../ReusableMaterial/Interfaces/IStory";
-import DeviceCanvas from "../DeviceCanvas/DeviceCanvas";
+import DeviceCanvas, { ICanvasPlayback } from "../DeviceCanvas/DeviceCanvas";
 import UploadMediaModal from "../UploadMediaModal/UploadMediaModal";
 import {
   EDGE_SPACE,
@@ -40,6 +40,7 @@ interface IProps {
   device: IDevice;
   stories: IStory[];
   activeStoryId: string;
+  activeStoryPlayback: ICanvasPlayback;
   selectedElementId: string | null;
   onActivateStory(id: string): void;
   onSelectElement(id: string | null): void;
@@ -52,6 +53,7 @@ interface IProps {
 export default function StoryGroupCanvas(props: IProps) {
   const {
     activeStoryId,
+    activeStoryPlayback,
     device,
     onActivateStory,
     onAddStory,
@@ -195,6 +197,7 @@ export default function StoryGroupCanvas(props: IProps) {
               background={story.settings.background}
               elements={story.elements}
               active={active}
+              playback={active ? activeStoryPlayback : undefined}
               selectedElementId={selectedElementId}
               onActivate={() => onActivateStory(story.id)}
               onSelectElement={onSelectElement}
