@@ -36,18 +36,22 @@ export const StyledButtonGroup = styled.div`
   gap: 8px;
 `;
 
+// Sized like the background "Media" file input in the story settings
 export const StyledImagePicker = styled.button`
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
   min-width: 0;
-  padding: 6px 10px;
+  height: 36px;
+  padding: 0 8px;
+  box-sizing: border-box;
   border: 1px solid var(${EThemeVariables.BorderColor});
   border-radius: 6px;
   background: transparent;
   color: var(${EThemeVariables.FormTextColor});
   font: inherit;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
 
@@ -63,8 +67,8 @@ export const StyledImagePicker = styled.button`
 
 export const StyledImageThumbnail = styled.img`
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 4px;
   object-fit: cover;
 `;
