@@ -6,6 +6,7 @@ import {
   EButtonSizes,
 } from "@xm-package-katana-ui/buttons";
 import { EIcons } from "@xm-package-katana-ui/icons";
+import { ConfirmationModal } from "@xm-package-katana-ui/modals";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import {
@@ -71,6 +72,9 @@ export default function StoryGroupCanvas(props: IProps) {
   const hasScrolledRef = useRef(false);
   const [scale, setScale] = useState(1);
   const [showUploadMediaModal, setShowUploadMediaModal] = useState(false);
+  const [storyIdToDelete, setStoryIdToDelete] = useState<string | null>(null);
+  const storyToDeleteNumber =
+    stories.findIndex(({ id }) => id === storyIdToDelete) + 1;
 
   activeStoryIdRef.current = activeStoryId;
 
@@ -187,7 +191,12 @@ export default function StoryGroupCanvas(props: IProps) {
                 appearance={EButtonAppearance.danger}
                 size={EButtonSizes.SMALL}
                 disabled={!canDelete}
-                onClick={() => onDeleteStory(story.id)}
+                onClick={() => {
+                  // Keeps the editor's Delete shortcut from removing the
+                  // selected element while the confirmation is open
+                  onSelectElement(null);
+                  setStoryIdToDelete(story.id);
+                }}
               />
             </StyledStoryActions>
 
@@ -246,6 +255,18 @@ export default function StoryGroupCanvas(props: IProps) {
           </StyledAddStoryOptions>
         </StyledAddStoryCanvas>
       </StyledStorySlot>
+
+      {storyIdToDelete && storyToDeleteNumber > 0 && (
+        <ConfirmationModal
+          dataTestId="delete-story-confirmation"
+          subtitle={`Story ${storyToDeleteNumber} and all of its elements will be permanently deleted. Do you want to continue?`}
+          onClose={() => setStoryIdToDelete(null)}
+          onConfirm={() => {
+            onDeleteStory(storyIdToDelete);
+            setStoryIdToDelete(null);
+          }}
+        />
+      )}
 
       {showUploadMediaModal && (
         <UploadMediaModal
